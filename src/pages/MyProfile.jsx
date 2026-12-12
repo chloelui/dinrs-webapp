@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import ProfilePhotoEditor from "../components/ProfilePhotoEditor";
 import EditableText from "../components/EditableText";
@@ -8,7 +8,9 @@ import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import StudentCard from "../components/StudentCard";
 import { PlusIcon } from "../components/Icons";
-import { students } from "../data/students";
+import { getAllUsers } from "../api/users";
+import useConnections from "../hooks/useConnections";
+import { toCardShape } from "../utils/students";
 
 const validators = {
   name: (v) => (v.split(/\s+/).filter(Boolean).length < 2 ? "Enter your first and last name." : ""),
@@ -17,13 +19,12 @@ const validators = {
   bio: (v) => (v === "" ? "Write a short bio." : ""),
 };
 
-const foodSuggestions = [...new Set(students.flatMap((s) => s.foods))].sort();
-
-// 3 mock students sharing most dining halls + foods
-function findSimilarStudents(profile) {
+// students sharing most dining halls + foods w/ current user
+function findSimilarStudents(profile, students) {
   const myFoods = profile.foods.map((f) => f.toLowerCase());
 
   return students
+    .filter((student) => student.id !== profile.id)
     .map((student) => {
       const sharedHalls = student.halls.filter((h) => profile.halls.includes(h)).length;
       const sharedFoods = student.foods.filter((f) => myFoods.includes(f.toLowerCase())).length;
@@ -35,12 +36,41 @@ function findSimilarStudents(profile) {
     .map((item) => item.student);
 }
 
-function MyProfile({ profile, onUpdateProfile }) {
-    const [connectedIds, setConnectedIds] = useState([]);
+
+function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
+    const { connectedIds, toggleConnect } = useConnections(profile?.id);
+    const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);
     const [isEditingFoods, setIsEditingFoods] = useState(false);
     const [draftFoods, setDraftFoods] = useState([]);
+
+    // load all students once
+    useEffect(() => {
+        let ignore = false;
+        getAllUsers().then((data) => {
+            if (!ignore) setAllStudents(data.map(toCardShape));
+        }).catch((err) => console.error(err));
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    const foodSuggestions = useMemo(
+        () => [...new Set(allStudents.flatMap((s) => s.foods))].sort(),
+        [allStudents]
+    );
+
+    if (isLoading) {
+        return (
+            <main className="page">
+                <div className="loading">
+                    <div className="spinner" aria-hidden="true"></div>
+                    <p>Loading your profile…</p>
+                </div>
+            </main>
+        );
+    }
 
     // show friendly prompt if nothing saved or page refreshed
     if (!profile) {
@@ -55,11 +85,11 @@ function MyProfile({ profile, onUpdateProfile }) {
 
     /* ----- photo ----- */
     function handleChangePhoto(file) {
-        onUpdateProfile({ photoUrl: URL.createObjectURL(file), photoFile: file });
+        onUpdateProfile({ photoFile: file });
     }
 
     function handleRemovePhoto() {
-        onUpdateProfile({ photoUrl: "", photoFile: null });
+        onUpdateProfile({ photoFile: null });
     }
 
     /* ----- dining halls ----- */
@@ -89,15 +119,7 @@ function MyProfile({ profile, onUpdateProfile }) {
     }
 
     /* ----- similar students ----- */
-    function handleToggleConnect(id) {
-        if (connectedIds.includes(id)) {
-            setConnectedIds(connectedIds.filter((existingId) => existingId !== id));
-        } else {
-            setConnectedIds([...connectedIds, id]);
-        }
-    }
-
-    const similarStudents = findSimilarStudents(profile);
+    const similarStudents = findSimilarStudents(profile, allStudents);
 
     return (
         <main className="page">
@@ -145,6 +167,18 @@ function MyProfile({ profile, onUpdateProfile }) {
                             <span className="profile-meta">{profile.major}</span>
                         </EditableText>
                     </div>
+
+                    <button
+                        type="button"
+                        className="btn-danger btn-small profile-delete"
+                        onClick={() => {
+                            if (window.confirm("Delete your profile? This can't be undone.")) {
+                                onDeleteProfile();
+                            }
+                        }}
+                    >
+                        Delete profile
+                    </button>
                 </aside>
 
                 {/* ---------- RIGHT COLUMN ---------- */}
@@ -186,7 +220,7 @@ function MyProfile({ profile, onUpdateProfile }) {
                         {isEditingHalls && (
                             <div className="edit-panel">
                                 <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} />
-                                <EditAction onSave={saveHalls} onCancel={cancelHalls} />
+                                <EditActions onSave={saveHalls} onCancel={cancelHalls} />
                             </div>
                         )}
                     </section>
@@ -239,7 +273,7 @@ function MyProfile({ profile, onUpdateProfile }) {
                                         key={student.id}
                                         student={student}
                                         isConnected={connectedIds.includes(student.id)}
-                                        onToggleConnect={handleToggleConnect}
+                                        onToggleConnect={toggleConnect}
                                     />
                                 ))}
                             </div>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoUpload from "../components/PhotoUpload";
 import FoodChipInput from "../components/FoodChipInput";
-import { buildUserFormData } from "../api/users";
+import { buildUserFormData, createUser } from "../api/users";
 import { DINING_HALLS } from "../data/diningHalls";
 import DiningHallCheckboxes from "../components/DiningHallCheckboxes";
 
@@ -49,6 +49,8 @@ function CreateProfile({ onSaveProfile }) {
     const [halls, setHalls] = useState([]);
     const [foods, setFoods] = useState([]);
     const [errors, setErrors] = useState({});
+    const [isSaving, setIsSaving] = useState(false);
+    const [submitError, setSubmitError] = useState("");
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -61,29 +63,27 @@ function CreateProfile({ onSaveProfile }) {
         setErrors({ ...errors, image: undefined });
     }
 
-    function handleSubmit(event) {
-        event.preventDefault();     // stop browser's default page reload
-        
+    async function handleSubmit(event) {
+        event.preventDefault();
+
         const newErrors = validate(values, image);
         setErrors(newErrors);
-        if (Object.keys(newErrors).length > 0) return;      // stop if anything invalid
+        if (Object.keys(newErrors).length > 0) return;
 
-        // What will be sent to API
-        const formData = buildUserFormData({ ...values, image });
-        console.log("Data that will be sent to createUser:");
-        for (const [key, value] of formData.entries()) {
-            console.log(key, value);
+        setIsSaving(true);
+        setSubmitError("");
+
+        try {
+            const formData = buildUserFormData({ ...values, image, halls, foods });
+            const newUser = await createUser(formData);
+            onSaveProfile(newUser);
+            navigate("/profile");
+        } catch (err) {
+            console.error(err);
+            setSubmitError(err.message);
+        } finally {
+            setIsSaving(false);
         }
-
-        // Save profile in App's state while API is down
-        onSaveProfile({
-            id: "local-profile",
-            ...values,
-            halls,
-            foods,
-            photoUrl: URL.createObjectURL(image),
-        });
-        navigate("/profile");
     }
 
     function handleCancel() {
@@ -95,62 +95,64 @@ function CreateProfile({ onSaveProfile }) {
             <div className="form-card">
                 <h1 className="form-title">Create your profile</h1>
                 <form onSubmit={handleSubmit} noValidate>
-                    <div className="form-field">
-                        <label className="form-label" htmlFor="name">Name</label>
-                        <input 
-                            className="form-input"
-                            id="name"
-                            name="name"
-                            type="text"
-                            placeholder="Your full name"
-                            value={values.name}
-                            onChange={handleChange}
-                        />
-                        {errors.name && <p className="form-error">{errors.name}</p>}
-                    </div>
+                    <div className="form-grid">
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="name">Name</label>
+                            <input 
+                                className="form-input"
+                                id="name"
+                                name="name"
+                                type="text"
+                                placeholder="Your full name"
+                                value={values.name}
+                                onChange={handleChange}
+                            />
+                            {errors.name && <p className="form-error">{errors.name}</p>}
+                        </div>
 
-                    <div className="form-field">
-                        <label className="form-label" htmlFor="email">Email</label>
-                        <input
-                            className="form-input"
-                            id="email"
-                            name="email"
-                            type="email"
-                            placeholder="you@u.northwestern.edu"
-                            value={values.email}
-                            onChange={handleChange} 
-                        />
-                        {errors.email && <p className="form-error">{errors.email}</p>}
-                    </div>
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="email">Email</label>
+                            <input
+                                className="form-input"
+                                id="email"
+                                name="email"
+                                type="email"
+                                placeholder="you@u.northwestern.edu"
+                                value={values.email}
+                                onChange={handleChange} 
+                            />
+                            {errors.email && <p className="form-error">{errors.email}</p>}
+                        </div>
 
-                    <div className="form-field">
-                        <label className="form-label" htmlFor="graduationYear">Graduation year</label>
-                        <input 
-                            className="form-input"
-                            id="graduationYear"
-                            name="graduationYear"
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={4}
-                            placeholder="e.g., 2028"
-                            value={values.graduationYear}
-                            onChange={handleChange}
-                        />
-                        {errors.graduationYear && <p className="form-error">{errors.graduationYear}</p>}
-                    </div>
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="graduationYear">Graduation year</label>
+                            <input 
+                                className="form-input"
+                                id="graduationYear"
+                                name="graduationYear"
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={4}
+                                placeholder="e.g., 2028"
+                                value={values.graduationYear}
+                                onChange={handleChange}
+                            />
+                            {errors.graduationYear && <p className="form-error">{errors.graduationYear}</p>}
+                        </div>
 
-                    <div className="form-field">
-                        <label className="form-label" htmlFor="major">Major</label>
-                        <input
-                            className="form-input"
-                            id="major"
-                            name="major"
-                            type="text"
-                            placeholder="e.g., Biology"
-                            value={values.major}
-                            onChange={handleChange}
-                        />
-                        {errors.major && <p className="form-error">{errors.major}</p>}
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="major">Major</label>
+                            <input
+                                className="form-input"
+                                id="major"
+                                name="major"
+                                type="text"
+                                placeholder="e.g., Biology"
+                                value={values.major}
+                                onChange={handleChange}
+                            />
+                            {errors.major && <p className="form-error">{errors.major}</p>}
+                        </div>
                     </div>
 
                     <div className="form-field">
@@ -180,8 +182,11 @@ function CreateProfile({ onSaveProfile }) {
                         <FoodChipInput foods={foods} onFoodsChange={setFoods} />
                     </div>
 
+                    {submitError && <p className="form-error">{submitError}</p>}
                     <div className="form-actions">
-                        <button type="submit" className="btn-primary">Save Profile</button>
+                        <button type="submit" className="btn-primary" disabled={isSaving}>
+                            {isSaving ? "Saving..." : "Save Profile"}
+                        </button>
                         <button type="button" className="btn-outline" onClick={handleCancel}>Cancel</button>
                     </div>
                 </form>
