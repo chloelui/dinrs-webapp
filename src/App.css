@@ -33,6 +33,19 @@ a {
   text-decoration: none;
 }
 
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.footer {
+  margin-top: auto;
+}
+.page, .section {
+  width: 100%;
+}
+
 .btn-primary {
   background: var(--green);
   color: #fff;
@@ -429,7 +442,9 @@ a.btn-outline {
 
 /* ---------- Create profile form ---------- */
 .form-page {
+  flex: 1;
   display: flex;
+  align-items: center;
   justify-content: center;
   padding: 56px 20px;
 }

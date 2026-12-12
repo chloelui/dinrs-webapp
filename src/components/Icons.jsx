@@ -7,7 +7,7 @@ const iconProps = {
     strokeWidth: 2,
     strokeLinecap: "round",
     strokeLinejoin: "round",
-    "aria-hiiden": "true",
+    "aria-hidden": "true",
 };
 
 export function PencilIcon() {

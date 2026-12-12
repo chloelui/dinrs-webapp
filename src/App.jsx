@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import "./App.css";
 import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
@@ -23,6 +23,12 @@ function App() {
   const navigate = useNavigate();
   const [myProfile, setMyProfile] = useState(null);
   const [isRestoring, setIsRestoring] = useState(() => localStorage.getItem(MY_ID_KEY) !== null);
+  const location = useLocation();
+  const leavingOnPurpose = useRef(false);
+
+  useEffect(() => {
+    if (location.pathname !== "/profile") leavingOnPurpose.current = false;
+  }, [location.pathname]);
 
   const isLoggedIn = myProfile !== null;
 
@@ -56,6 +62,7 @@ function App() {
   }
 
   function handleLogout() {
+    leavingOnPurpose.current = true;
     localStorage.removeItem(MY_ID_KEY);
     setMyProfile(null);
     navigate("/");
@@ -81,6 +88,7 @@ function App() {
     try {
       await deleteUser(myProfile.id);
       localStorage.removeItem(MY_ID_KEY);
+      leavingOnPurpose.current = true;
       setMyProfile(null);
       navigate("/");
     } catch (err) {
@@ -107,9 +115,10 @@ function App() {
                 isLoading={isRestoring}
                 onUpdateProfile={handleUpdateProfile}
                 onDeleteProfile={handleDeleteProfile}
+                onLogout={handleLogout}
               />
             ) : (
-              <Navigate to="/login" replace />
+              <Navigate to={leavingOnPurpose.current ? "/" : "/login"} replace />
             )
           }
         />
