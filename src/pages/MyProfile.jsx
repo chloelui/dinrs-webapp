@@ -38,7 +38,7 @@ function findSimilarStudents(profile, students) {
 
 
 function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
-    const [connectedIds, toggleConnect] = useConnections(profile?.id);
+    const { connectedIds, toggleConnect } = useConnections(profile?.id);
     const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);

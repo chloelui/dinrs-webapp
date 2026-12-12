@@ -1,6 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-// Helper that every API function uses
+// helper that every API function uses
 async function request(path, options) {
   const response = await fetch(`${API_URL}${path}`, options);
 

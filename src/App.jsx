@@ -95,7 +95,7 @@ function App() {
       />
 
       <Routes>
-        <Route path="/" element={<Home myProfile={muProfile} />} />
+        <Route path="/" element={<Home myProfile={myProfile} />} />
         <Route path="/discover" element={<Discover isLoggedIn={isLoggedIn} myProfile={myProfile} />} />
         <Route path="/create-profile" element={<CreateProfile onSaveProfile={handleSaveProfile} />} />
         <Route
