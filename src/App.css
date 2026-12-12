@@ -87,8 +87,42 @@ a {
 .nav-link.active {
   border-bottom-color: var(--green);
 }
-.navbar-login {
+.navbar-actions {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.navbar-actions .btn-primary,
+.navbar-actions .btn-outline {
+  padding: 10px 22px;
+  font-size: 15px;
+}
+
+.navbar-avatar {
+  display: block;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: #d3d6da;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+}
+.navbar-avatar img,
+.navbar-avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.navbar-avatar img {
+  object-fit: cover;
+}
+.navbar-avatar svg {
+  fill: #6b7580;
+}
+.navbar-avatar:hover,
+.navbar-avatar.active {
+  box-shadow: 0 0 0 3px rgba(95, 122, 118, 0.3);
 }
 
 .page {
@@ -466,6 +500,19 @@ textarea.form-input {
   font-size: 13px;
   color: #b3261e;
 }
+.form-card-narrow {
+  max-width: 440px;
+}
+.form-footnote {
+  margin: 24px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.form-footnote a {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+}
 
 /* Photo upload box */
 .photo-upload {
@@ -679,6 +726,15 @@ textarea.form-input {
 }
 .profile-main {
   min-width: 0;
+}
+.profile-account-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+.profile-account-actions .profile-delete {
+  margin-top: 0;
 }
 
 /* Profile photo + hover overlay */

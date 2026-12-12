@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import "./App.css";
 import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Discover from "./pages/Discover";
+import Login from "./pages/Login";
 import CreateProfile from "./pages/CreateProfile";
 import MyProfile from "./pages/MyProfile";
 import NotFound from "./pages/NotFound";
@@ -20,11 +21,12 @@ const MY_ID_KEY = "dinrs-my-user-id";
 
 function App() {
   const navigate = useNavigate();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [myProfile, setMyProfile] = useState(null);
   const [isRestoring, setIsRestoring] = useState(() => localStorage.getItem(MY_ID_KEY) !== null);
 
-  // On page load: if this browser remembers a profile id, fetch that profile.
+  const isLoggedIn = myProfile !== null;
+
+  // if this browser remembers a profile id, fetch that profile
   useEffect(() => {
     const savedId = localStorage.getItem(MY_ID_KEY);
     if (!savedId) return;
@@ -48,18 +50,21 @@ function App() {
   }, []);
 
   function handleLogin() {
-    setIsLoggedIn(true);
+    setMyProfile(userToProfile(user));
+    localStorage.setItem(MY_ID_KEY, String(user.id));
+    navigate("/profile");
   }
 
   function handleLogout() {
-    setIsLoggedIn(false);
+    localStorage.removeItem(MY_ID_KEY);
+    setMyProfile(null);
+    navigate("/");
   }
 
-  // Called by CreateProfile with the user object the API just created.
+  // called by CreateProfile with user object API created
   function handleSaveProfile(user) {
     setMyProfile(userToProfile(user));
     localStorage.setItem(MY_ID_KEY, String(user.id));
-    setIsLoggedIn(true);
   }
 
   async function handleUpdateProfile(changes) {
@@ -77,7 +82,6 @@ function App() {
       await deleteUser(myProfile.id);
       localStorage.removeItem(MY_ID_KEY);
       setMyProfile(null);
-      setIsLoggedIn(false);
       navigate("/");
     } catch (err) {
       console.error(err);
@@ -87,26 +91,26 @@ function App() {
 
   return (
     <div className="app">
-      <NavBar
-        isLoggedIn={isLoggedIn}
-        hasProfile={myProfile !== null}
-        onLogin={handleLogin}
-        onLogout={handleLogout}
-      />
+      <NavBar profile={myProfile} isRestoring={isRestoring} />
 
       <Routes>
         <Route path="/" element={<Home myProfile={myProfile} />} />
         <Route path="/discover" element={<Discover isLoggedIn={isLoggedIn} myProfile={myProfile} />} />
+        <Route path="/login" element={isLoggedIn ? < Navigate to="/profile" replace /> : <Login onLogin={handleLogin} />} />
         <Route path="/create-profile" element={<CreateProfile onSaveProfile={handleSaveProfile} />} />
         <Route
           path="/profile"
           element={
-            <MyProfile
-              profile={myProfile}
-              isLoading={isRestoring}
-              onUpdateProfile={handleUpdateProfile}
-              onDeleteProfile={handleDeleteProfile}
-            />
+            isLoggedIn || isRestoring ? (
+              <MyProfile
+                profile={myProfile}
+                isLoading={isRestoring}
+                onUpdateProfile={handleUpdateProfile}
+                onDeleteProfile={handleDeleteProfile}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
         <Route path="*" element={<NotFound />} />

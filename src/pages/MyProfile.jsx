@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
 import ProfilePhotoEditor from "../components/ProfilePhotoEditor";
 import EditableText from "../components/EditableText";
 import EditActions from "../components/EditActions";
@@ -37,7 +36,7 @@ function findSimilarStudents(profile, students) {
 }
 
 
-function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
+function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLogout }) {
     const { connectedIds, toggleConnect } = useConnections(profile?.id);
     const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
@@ -72,16 +71,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
         );
     }
 
-    // show friendly prompt if nothing saved or page refreshed
-    if (!profile) {
-        return (
-            <main className="page">
-                <h1 className="page-title">My Profile</h1>
-                <p className="page-subtitle">You haven't created a profile yet.</p>
-                <Link to="/create-profile" className="btn-primary">Create your profile</Link>
-            </main>
-        );
-    }
+    if (!profile) return null;
 
     /* ----- photo ----- */
     function handleChangePhoto(file) {
@@ -168,17 +158,22 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
                         </EditableText>
                     </div>
 
-                    <button
-                        type="button"
-                        className="btn-danger btn-small profile-delete"
-                        onClick={() => {
-                            if (window.confirm("Delete your profile? This can't be undone.")) {
-                                onDeleteProfile();
-                            }
-                        }}
-                    >
-                        Delete profile
-                    </button>
+                    <div className="profile-account-actions">
+                        <button type="button" className="btn-outline btn-small" onClick={onLogout}>
+                            Log out
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-danger btn-small profile-delete"
+                            onClick={() => {
+                                if (window.confirm("Delete your profile? This can't be undone.")) {
+                                    onDeleteProfile();
+                                }
+                            }}
+                        >
+                            Delete profile
+                        </button>
+                    </div>
                 </aside>
 
                 {/* ---------- RIGHT COLUMN ---------- */}

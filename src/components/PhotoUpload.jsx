@@ -58,7 +58,7 @@ function PhotoUpload({ file, onFileChange, error }) {
                 hidden
             />
 
-            {file && <p className="photo-filename">{file.name} · click the box to change it</p>}
+            {file && <p className="photo-filename">{file.name} · Click the box to change it</p>}
             {shownError && <p className="form-error">{shownError}</p>}
         </div>
     );
