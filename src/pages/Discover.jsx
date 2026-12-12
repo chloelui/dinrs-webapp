@@ -19,7 +19,7 @@ function Discover({ isLoggedIn, myProfile }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { connectedIds, toggleConnect } = useConnections(meId);
 
-  // Load all students from server once when page opens
+  // load students from server once, when page opens
   useEffect(() => {
     let ignore = false;
 
@@ -36,19 +36,22 @@ function Discover({ isLoggedIn, myProfile }) {
     }
 
     loadUsers();
-    return () => {ignore = true;};
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   useEffect(() => {
     document.title = connectedIds.length > 0 ? `dinrs (${connectedIds.length} connected)` : "dinrs";
   }, [connectedIds]);
 
-  // Users (except me) shown in card shape
+  // remove current user from list
   const students = useMemo(
     () => users.map(toCardShape).filter((s) => s.id !== meId),
     [users, meId]
   );
 
+  // dropdown options from data
   const diningHallOptions = useMemo(
     () => [...new Set(students.flatMap((s) => s.halls))].sort(),
     [students]
@@ -91,7 +94,7 @@ function Discover({ isLoggedIn, myProfile }) {
   const visibleStudents = filteredStudents.slice(0, visibleCount);
   const hasMore = visibleCount < filteredStudents.length;
 
-    return (
+  return (
     <main className="page">
       <h1 className="page-title">Discover students</h1>
       <p className="page-subtitle">

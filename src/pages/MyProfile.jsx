@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import ProfilePhotoEditor from "../components/ProfilePhotoEditor";
 import EditableText from "../components/EditableText";
@@ -8,7 +8,9 @@ import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import StudentCard from "../components/StudentCard";
 import { PlusIcon } from "../components/Icons";
-import { students } from "../data/students";
+import { getAllUsers } from "../api/users";
+import useConnections from "../hooks/useConnections";
+import { toCardShape } from "../utils/students";
 
 const validators = {
   name: (v) => (v.split(/\s+/).filter(Boolean).length < 2 ? "Enter your first and last name." : ""),
@@ -16,8 +18,6 @@ const validators = {
   major: (v) => (v === "" ? "Enter your major." : ""),
   bio: (v) => (v === "" ? "Write a short bio." : ""),
 };
-
-const foodSuggestions = [...new Set(students.flatMap((s) => s.foods))].sort();
 
 // 3 mock students sharing most dining halls + foods
 function findSimilarStudents(profile) {
