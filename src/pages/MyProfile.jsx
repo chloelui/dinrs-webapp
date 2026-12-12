@@ -19,11 +19,12 @@ const validators = {
   bio: (v) => (v === "" ? "Write a short bio." : ""),
 };
 
-// 3 mock students sharing most dining halls + foods
-function findSimilarStudents(profile) {
+// students sharing most dining halls + foods w/ current user
+function findSimilarStudents(profile, students) {
   const myFoods = profile.foods.map((f) => f.toLowerCase());
 
   return students
+    .filter((student) => student.id !== profile.id)
     .map((student) => {
       const sharedHalls = student.halls.filter((h) => profile.halls.includes(h)).length;
       const sharedFoods = student.foods.filter((f) => myFoods.includes(f.toLowerCase())).length;
@@ -35,12 +36,30 @@ function findSimilarStudents(profile) {
     .map((item) => item.student);
 }
 
+
 function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
-    const [connectedIds, setConnectedIds] = useState([]);
+    const [connectedIds, toggleConnect] = useConnections(profile?.id);
+    const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);
     const [isEditingFoods, setIsEditingFoods] = useState(false);
     const [draftFoods, setDraftFoods] = useState([]);
+
+    // load all students once
+    useEffect(() => {
+        let ignore = false;
+        getAllUsers().then((data) => {
+            if (!ignore) setAllStudents(data.map(toCardShape));
+        }).catch((err) => console.error(err));
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    const foodSuggestions = useMemo(
+        () => [...new Set(allStudents.flatMap((s) => s.foods))].sort(),
+        [allStudents]
+    );
 
     if (isLoading) {
         return (
@@ -100,15 +119,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
     }
 
     /* ----- similar students ----- */
-    function handleToggleConnect(id) {
-        if (connectedIds.includes(id)) {
-            setConnectedIds(connectedIds.filter((existingId) => existingId !== id));
-        } else {
-            setConnectedIds([...connectedIds, id]);
-        }
-    }
-
-    const similarStudents = findSimilarStudents(profile);
+    const similarStudents = findSimilarStudents(profile, allStudents);
 
     return (
         <main className="page">
@@ -209,7 +220,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
                         {isEditingHalls && (
                             <div className="edit-panel">
                                 <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} />
-                                <EditAction onSave={saveHalls} onCancel={cancelHalls} />
+                                <EditActions onSave={saveHalls} onCancel={cancelHalls} />
                             </div>
                         )}
                     </section>
@@ -262,7 +273,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile }) {
                                         key={student.id}
                                         student={student}
                                         isConnected={connectedIds.includes(student.id)}
-                                        onToggleConnect={handleToggleConnect}
+                                        onToggleConnect={toggleConnect}
                                     />
                                 ))}
                             </div>

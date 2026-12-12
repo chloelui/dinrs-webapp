@@ -3,7 +3,7 @@ import { getConnections, connectUser, disconnectUser } from "../api/users";
 
 export default function useConnections(meId) {
   const [connectedIds, setConnectedIds] = useState([]);
-  const pending = useRef(new Set()); // ids w/ request still in flight
+  const pending = useRef(new Set()); // ids w/ request still pending
 
   useEffect(() => {
     if (!meId) {
@@ -32,7 +32,7 @@ export default function useConnections(meId) {
 
       const wasConnected = connectedIds.includes(otherId);
 
-      // Update screen right away w/o waiting for network
+      // update screen right away w/o waiting for network
       setConnectedIds((ids) =>
         wasConnected ? ids.filter((id) => id !== otherId) : [...ids, otherId]
       );
