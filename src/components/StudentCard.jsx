@@ -1,4 +1,4 @@
-function StudentCard({ student, isConnected, onToggleConnect }) {
+function StudentCard({ student, isConnected, isPending, onToggleConnect }) {
   const halls = student.halls ?? [];
   const foods = student.foods ?? [];
 
@@ -32,10 +32,10 @@ function StudentCard({ student, isConnected, onToggleConnect }) {
         ))}
       </div>
       <button
-        className={isConnected ? "btn-connect connected" : "btn-connect"}
+        className={`btn-connect${isConnected ? " connected" : ""}${isPending ? " pending" : ""}`}
         onClick={() => onToggleConnect(student.id)}
       >
-        {isConnected ? "Connected" : "Connect"}
+        {isConnected ? "Connected" : isPending ? "Pending" : "Connect"}
       </button>
     </article>
   );

@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import CreateProfile from "./pages/CreateProfile";
 import MyProfile from "./pages/MyProfile";
 import NotFound from "./pages/NotFound";
+import Requests from "./pages/Requests";
 import {
   getUserById,
   updateUser,
@@ -122,6 +123,7 @@ function App() {
             )
           }
         />
+        <Route path="/requests" element={<Requests myProfile={myProfile} isRestoring={isRestoring} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 

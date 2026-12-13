@@ -17,7 +17,7 @@ function Discover({ isLoggedIn, myProfile }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({ diningHall: "", foodType: "", year: "" });
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const { connectedIds, toggleConnect } = useConnections(meId);
+  const { connectedIds, pendingIds, toggleConnect } = useConnections(meId);
 
   // load students from server once, when page opens
   useEffect(() => {
@@ -45,10 +45,10 @@ function Discover({ isLoggedIn, myProfile }) {
     document.title = connectedIds.length > 0 ? `dinrs (${connectedIds.length} connected)` : "dinrs";
   }, [connectedIds]);
 
-  // remove current user from list
+  // remove me and my existing connections
   const students = useMemo(
-    () => users.map(toCardShape).filter((s) => s.id !== meId),
-    [users, meId]
+    () => users.map(toCardShape).filter((s) => s.id !== meId && !connectedIds.includes(s.id)),
+    [users, meId, connectedIds]
   );
 
   // dropdown options from data
@@ -153,6 +153,7 @@ function Discover({ isLoggedIn, myProfile }) {
               key={student.id}
               student={student}
               isConnected={connectedIds.includes(student.id)}
+              isPending={pendingIds.includes(student.id)}
               onToggleConnect={toggleConnect}
             />
           ))}

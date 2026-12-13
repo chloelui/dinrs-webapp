@@ -1,57 +1,70 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { getConnections, connectUser, disconnectUser } from "../api/users";
+import { getConnections, disconnectUser } from "../api/users";
+import { getRequests, sendRequest, cancelRequest } from "../api/requests";
 
 export default function useConnections(meId) {
-  const [connectedIds, setConnectedIds] = useState([]);
-  const pending = useRef(new Set()); // ids w/ request still pending
+  const [connectedIds, setConnectedIds] = useState([]); 
+  const [pendingIds, setPendingIds] = useState([]);     
+  const busy = useRef(new Set());                       // ids with request in flight
 
   useEffect(() => {
     if (!meId) {
       setConnectedIds([]);
+      setPendingIds([]);
       return;
     }
 
     let ignore = false;
-    getConnections(meId)
-      .then((users) => {
-        if (!ignore) setConnectedIds(users.map((u) => u.id));
-      })
-      .catch((err) => console.error(err));
+    Promise.all([getConnections(meId), getRequests(meId)]).then(([users, requests]) => {
+        if (ignore) return;
+        setConnectedIds(users.map((u) => u.id));
+        setPendingIds(requests.outgoing.map((r) => r.userId));
+      }).catch((err) => console.error(err));
 
-    return () => {ignore = true;};
+    return () => {
+      ignore = true;
+    };
   }, [meId]);
 
+  // one button w/ three behaviors
   const toggleConnect = useCallback(
     async (otherId) => {
       if (!meId) {
         alert("Create a profile first so you can connect with other students.");
         return;
       }
-      if (pending.current.has(otherId)) return; // already requested
-      pending.current.add(otherId);
+      if (busy.current.has(otherId)) return;
 
-      const wasConnected = connectedIds.includes(otherId);
+      const isConnected = connectedIds.includes(otherId);
+      const isPending = pendingIds.includes(otherId);
 
-      // update screen right away w/o waiting for network
-      setConnectedIds((ids) =>
-        wasConnected ? ids.filter((id) => id !== otherId) : [...ids, otherId]
-      );
+      if (isConnected && !window.confirm("Remove this connection?")) return;
 
+      busy.current.add(otherId);
       try {
-        if (wasConnected) await disconnectUser(meId, otherId);
-        else await connectUser(meId, otherId);
+        if (isConnected) {
+          await disconnectUser(meId, otherId);
+          setConnectedIds((ids) => ids.filter((id) => id !== otherId));
+        } else if (isPending) {
+          await cancelRequest(meId, otherId);
+          setPendingIds((ids) => ids.filter((id) => id !== otherId));
+        } else {
+          const result = await sendRequest(meId, otherId);
+          if (result.status === "connected") {
+            setConnectedIds((ids) => [...ids, otherId]); // they had already asked me
+          } else {
+            setPendingIds((ids) => [...ids, otherId]);
+          }
+        }
       } catch (err) {
         console.error(err);
-        setConnectedIds((ids) =>
-          wasConnected ? [...ids, otherId] : ids.filter((id) => id !== otherId)
-        );
         alert(`Couldn't update your connection: ${err.message}`);
       } finally {
-        pending.current.delete(otherId);
+        busy.current.delete(otherId);
       }
     },
-    [meId, connectedIds]
+    [meId, connectedIds, pendingIds]
   );
 
-  return { connectedIds, toggleConnect };
+  return { connectedIds, pendingIds, toggleConnect };
 }

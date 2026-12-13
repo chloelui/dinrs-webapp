@@ -16,7 +16,7 @@ function Home({ myProfile }) {
     const [users, setUsers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
-    const { connectedIds, toggleConnect } = useConnections(meId);
+    const { connectedIds, pendingIds, toggleConnect } = useConnections(meId);
 
     useEffect(() => {
         let ignore = false;
@@ -94,6 +94,7 @@ function Home({ myProfile }) {
                                 key={user.id}
                                 student={toCardShape(user)}
                                 isConnected={connectedIds.includes(user.id)}
+                                isPending={pendingIds.includes(user.id)}
                                 onToggleConnect={toggleConnect}
                             />
                         ))}
