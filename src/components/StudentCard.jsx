@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
+
 function StudentCard({ student, isConnected, isPending, onToggleConnect }) {
-  const halls = student.halls ?? [];
-  const foods = student.foods ?? [];
+  const meta = `${student.year} · ${student.major}`;
 
   return (
     <article className="student-card">
@@ -14,23 +15,18 @@ function StudentCard({ student, isConnected, isPending, onToggleConnect }) {
           </svg>
         )}
       </div>
-      <h2 className="student-name">{student.name}</h2>
-      <p className="student-meta">
-        {student.year} · {student.major}
-      </p>
 
-      {halls.length > 0 && (
-        <p className="student-halls">Usually at: {halls.join(", ")}</p>
-      )}
-      {student.bio && <p className="student-bio">{student.bio}</p>}
+      <h2 className="student-name">
+        <Link
+          to={`/students/${student.id}`}
+          className="student-card-link"
+          title={student.name}
+        >
+          {student.name}
+        </Link>
+      </h2>
+      <p className="student-meta" title={meta}>{meta}</p>
 
-      <div className="tag-row">
-        {foods.map((food) => (
-          <span key={food} className="tag">
-            {food}
-          </span>
-        ))}
-      </div>
       <button
         className={`btn-connect${isConnected ? " connected" : ""}${isPending ? " pending" : ""}`}
         onClick={() => onToggleConnect(student.id)}

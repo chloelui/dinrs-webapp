@@ -3,6 +3,7 @@
 :root {
   --green: #5f7a76;
   --green-dark: #4d6561;
+  --green-light: #c9d8d4;
   --accent: #b5651d;
   --card-bg: #f2f4f6;
   --text: #1a1a1a;
@@ -196,13 +197,38 @@ a {
   gap: 24px;
 }
 .student-card {
-  background: var(--card-bg);
-  border-radius: 14px;
-  padding: 20px;
-  text-align: left;
+  position: relative;
   display: flex;
   flex-direction: column;
+  height: 280px;
+  padding: 20px;
+  text-align: left;
+  background: var(--card-bg);
+  border-radius: 14px;
+  transition: box-shadow 0.15s ease;
 }
+.student-card:hover {
+  box-shadow: 0 6px 18px rgba(26, 26, 26, 0.12);
+}
+
+/* stretch name link over whole card so card is clickable */
+.student-card-link {
+  color: inherit;
+}
+.student-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.student-card-link:focus-visible {
+  outline: none;
+}
+.student-card-link:focus-visible::after {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 .avatar {
   width: 79px;
   height: 79px;
@@ -221,33 +247,20 @@ a {
   font-weight: 700;
   line-height: 1.2;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .student-meta {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 16px;
   color: var(--muted);
-}
-.student-halls {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.tag-row {
-  display: flex;
-  gap: 8px;
-  margin-top: auto;
-  margin-bottom: 12px;
-  min-height: 36px;
-}
-.tag {
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: 999px;
-  padding: 5px 13px;
-  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.btn-connect {
+.btn-connect { 
   width: 100%;
   background: var(--green);
   color: #fff;
@@ -257,6 +270,9 @@ a {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
 }
 .btn-connect:hover {
   background: var(--green-dark);
@@ -404,15 +420,6 @@ a.btn-outline {
   grid-template-columns: repeat(4, minmax(0, 300px));
   justify-content: center;
   gap: 46px;
-}
-.student-bio {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .avatar img {
   width: 100%;
@@ -645,9 +652,9 @@ textarea.form-input {
 
 /* ---------- buttons: danger, circle, small, icon ---------- */
 .btn-danger {
-  background: #c62828;
+  background: var(--accent);
   color: #fff;
-  border: 2px solid #c62828;
+  border: 2px solid var(--accent);
   border-radius: 6px;
   padding: 12px 20px;
   font-size: 16px;
@@ -655,8 +662,8 @@ textarea.form-input {
   cursor: pointer;
 }
 .btn-danger:hover {
-  background: #a31f1f;
-  border-color: #a31f1f;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .btn-circle {
@@ -734,6 +741,19 @@ textarea.form-input {
 }
 .profile-sidebar {
   text-align: center;
+  padding: 36px 24px;
+  background: var(--green-light);
+  border-radius: 14px;
+}
+.profile-sidebar .profile-meta,
+.profile-sidebar .meta-dot {
+  color: #4f5559;
+}
+.profile-sidebar .icon-btn {
+  color: #5f6569;
+}
+.profile-sidebar .icon-btn:hover {
+  color: var(--text);
 }
 .profile-sidebar .editable-display {
   justify-content: center;
@@ -762,6 +782,7 @@ textarea.form-input {
   margin: 0 auto;
   overflow: hidden;
   background: #d3d6da;
+  border: 4px solid #fff;
   border-radius: 50%;
 }
 .profile-avatar img {
@@ -925,6 +946,168 @@ textarea.form-input {
   color: var(--green-dark);
 }
 
+/* ---------- other students' profile page ---------- */
+.student-profile {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.back-link {
+  margin-bottom: 20px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.back-link:hover {
+  color: var(--text);
+}
+
+.student-hero {
+  position: relative;
+  margin-bottom: 16px;
+}
+.student-banner {
+  height: 170px;
+  background: var(--green-light);
+  border-radius: 14px;
+}
+.student-hero-avatar {
+  position: absolute;
+  left: 40px;
+  bottom: -60px;
+  z-index: 1;
+  width: 170px;
+  height: 170px;
+  overflow: hidden;
+  background: #d3d6da;
+  border: 4px solid #fff;
+  border-radius: 50%;
+}
+
+.avatar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+svg.avatar-fill {
+  fill: #6b7580;
+}
+
+.student-info-card,
+.student-activity-card {
+  padding: 28px 32px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.student-info-card {
+  padding-top: 76px;
+  margin-bottom: 24px;
+}
+
+.student-info-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.student-info-name {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+.student-info-meta {
+  margin: 0 0 20px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.student-info-block {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.student-info-label {
+  font-weight: 600;
+  color: var(--text);
+}
+.student-info-card .chip-row {
+  margin-bottom: 0;
+}
+.student-info-card .chip {
+  background: #fff;
+  white-space: nowrap;
+}
+
+.student-profile-actions {
+  display: flex;
+  gap: 12px;
+}
+.student-profile-actions .btn-outline,
+.student-profile-actions .btn-connect {
+  width: auto;
+  padding: 11px 28px;
+}
+
+.student-section-title {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post {
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 10px;
+}
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.post-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: #d3d6da;
+  border-radius: 50%;
+}
+.post-author {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.post-time {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.post-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+
+
 @media (max-width: 1100px) {
   .card-grid { grid-template-columns: repeat(2, 1fr); }
   .profile-layout { grid-template-columns: 1fr; gap: 32px; }
@@ -941,6 +1124,12 @@ textarea.form-input {
   .search-input { width: 100%; }
   .footer { grid-template-columns: 1fr; padding: 32px 20px; }
   .footer-copy { text-align: left; }
+
+  .student-banner { height: 120px; }
+  .student-hero-avatar { left: 20px; bottom: -48px; width: 96px; height: 96px; }
+  .student-info-card { padding: 64px 20px 24px; }
+  .student-activity-card { padding: 24px 20px; }
+  .student-info-name { font-size: 28px; }
 
   .section { padding: 32px 20px; }
   .hero { grid-template-columns: 1fr; }
