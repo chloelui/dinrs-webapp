@@ -9,6 +9,8 @@ import Login from "./pages/Login";
 import CreateProfile from "./pages/CreateProfile";
 import MyProfile from "./pages/MyProfile";
 import NotFound from "./pages/NotFound";
+import Requests from "./pages/Requests";
+import StudentProfile from "./pages/StudentProfile";
 import {
   getUserById,
   updateUser,
@@ -55,7 +57,7 @@ function App() {
     };
   }, []);
 
-  function handleLogin() {
+  function handleLogin(user) {
     setMyProfile(userToProfile(user));
     localStorage.setItem(MY_ID_KEY, String(user.id));
     navigate("/profile");
@@ -122,6 +124,8 @@ function App() {
             )
           }
         />
+        <Route path="/requests" element={<Requests myProfile={myProfile} isRestoring={isRestoring} />} />
+        <Route path="/students/:id" element={<StudentProfile myProfile={myProfile} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
 

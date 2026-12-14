@@ -1,7 +1,7 @@
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 // helper that every API function uses
-async function request(path, options) {
+export async function request(path, options) {
   const response = await fetch(`${API_URL}${path}`, options);
 
   if (!response.ok) {
@@ -45,14 +45,6 @@ export function deleteUser(id) {
 // everyone user has connected with (server returns full user objects)
 export function getConnections(id) {
   return request(`/users/${id}/connections`);
-}
-
-export function connectUser(id, otherId) {
-  return request(`/users/${id}/connections`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ connectedUserId: otherId }),
-  });
 }
 
 export function disconnectUser(id, otherId) {
