@@ -138,12 +138,15 @@ function StudentProfile({ myProfile }) {
                         {student.year} · {student.major}
                     </p>
 
+                    <h2 className="student-section-title">Usually at</h2>
+
                     {halls.length > 0 && (
-                        <p className="student-info-block">
-                            <span className="student-info-label">Usually at:</span> {halls.join(", ")}
+                        <p className="student-info-block student-info-halls">
+                            <span>{halls.join(", ")}</span>
                         </p>
                     )}
 
+                    <h2 className="student-section-title">About</h2>
                     {student.bio && <p className="student-info-block">{student.bio}</p>}
 
                     {foods.length > 0 && <FoodChipList foods={foods} />}
