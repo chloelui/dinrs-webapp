@@ -132,12 +132,10 @@ function MyProfile() {
                         </EditableText>
                     </div>
 
-                    <div className="profile-meta-row">
+                    <div className="profile-meta-col">
                         <EditableText label="graduation year" value={profile.graduationYear} validate={validators.graduationYear} inputMode="numeric" maxLength={4} onSave={(graduationYear) => onUpdateProfile({ graduationYear })}>
                             <span className="profile-meta">Class of {profile.graduationYear}</span>
                         </EditableText>
-
-                        <span className="meta-dot" aria-hidden="true">·</span>
 
                         <EditableText label="major" value={profile.major} validate={validators.major} onSave={(major) => onUpdateProfile({ major })}>
                             <span className="profile-meta">{profile.major}</span>
