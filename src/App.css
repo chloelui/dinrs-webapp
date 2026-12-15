@@ -746,9 +746,6 @@ textarea.form-input {
   border-radius: 14px;
 }
 .profile-sidebar .profile-meta,
-.profile-sidebar .meta-dot {
-  color: #4f5559;
-}
 .profile-sidebar .icon-btn {
   color: #5f6569;
 }
@@ -831,12 +828,11 @@ textarea.form-input {
   line-height: 1.2;
   color:#1a1a1a;
 }
-.profile-meta-row {
+.profile-meta-col {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px 6px;
+  gap: 4px;
 }
 .profile-delete {
   margin-top: 32px;
@@ -844,12 +840,6 @@ textarea.form-input {
 .profile-meta {
   font-size: 16px;
   color: var(--muted);
-}
-.meta-dot {
-  color: var(--muted);
-}
-.profile-meta-row:has(.editable-editing) .meta-dot {
-  display: none;
 }
 
 /* right column sections */

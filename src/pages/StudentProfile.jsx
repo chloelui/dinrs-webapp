@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import FoodChipList from "../components/FoodChipList";
+import { AuthContext } from "../context/AuthContext";
 import { getUserById } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
@@ -19,10 +20,11 @@ function Avatar({ student }) {
     );
 }
 
-function StudentProfile({ myProfile }) {
+function StudentProfile() {
+    const { user: myProfile } = useContext(AuthContext);
     const { id } = useParams();
     const navigate = useNavigate();
-    const { connectedIds, pendingIds, toggleConnect } = useConnections(myProfile?.id);
+    const { connectedIds, pendingIds, toggleConnect } = useConnections();
 
     const [student, setStudent] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -36,17 +38,14 @@ function StudentProfile({ myProfile }) {
         setNotFound(false);
         setError("");
 
-        getUserById(id)
-            .then((user) => {
+        getUserById(id).then((user) => {
                 if (!ignore) setStudent(toCardShape(user));
-            })
-            .catch((err) => {
+            }).catch((err) => {
                 console.error(err);
                 if (ignore) return;
                 if (err.status === 404) setNotFound(true);
                 else setError("Couldn't load this profile. Please try again in a moment.");
-            })
-            .finally(() => {
+            }).finally(() => {
                 if (!ignore) setIsLoading(false);
             });
 

@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import StudentCard from "../components/StudentCard";
+import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
@@ -11,20 +12,19 @@ const steps = [
   { number: 3, title: "Connect with people who match", text: "Send a request to someone who shares your tastes." },
 ];
 
-function Home({ myProfile }) {
-    const meId = myProfile?.id;
+function Home() {
+    const user = useContext(AuthContext);
+    const meId = user?.id;
     const [users, setUsers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
-    const { connectedIds, pendingIds, toggleConnect } = useConnections(meId);
+    const { connectedIds, pendingIds, toggleConnect } = useConnections();
 
     useEffect(() => {
         let ignore = false;
-
         async function loadUsers() {
             try {
                 const data = await getAllUsers();
-                console.log("Users from API:", data);
                 if (!ignore) setUsers(data);
             } catch (err) {
                 console.error(err);
@@ -33,9 +33,7 @@ function Home({ myProfile }) {
                 if (!ignore) setIsLoading(false);
             }
         }
-
         loadUsers();
-
         return () => {
             ignore = true;
         };
@@ -89,12 +87,12 @@ function Home({ myProfile }) {
 
                 {!isLoading && !error && (
                     <div className="featured-grid">
-                        {featuredUsers.map((user) => (
-                            <StudentCard 
-                                key={user.id}
-                                student={toCardShape(user)}
-                                isConnected={connectedIds.includes(user.id)}
-                                isPending={pendingIds.includes(user.id)}
+                        {featuredUsers.map((student) => (
+                            <StudentCard
+                                key={student.id}
+                                student={toCardShape(student)}
+                                isConnected={connectedIds.includes(student.id)}
+                                isPending={pendingIds.includes(student.id)}
                                 onToggleConnect={toggleConnect}
                             />
                         ))}

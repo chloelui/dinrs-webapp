@@ -1,61 +1,48 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+import { API_URL, getAccessToken, saveSession } from "./session";
 
 // helper that every API function uses
-export async function request(path, options) {
-  const response = await fetch(`${API_URL}${path}`, options);
+export async function request(path, options = {}) {
+  const token = await getAccessToken();
+  const headers = { ...options.headers };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
 
   if (!response.ok) {
     let message = `Request failed with status ${response.status}`;
     try {
       const data = await response.json();
-      if (data.error) message = data.error; 
+      if (data.error) message = data.error;
     } catch {
-      // the body wasn't JSON, so keep generic message
+      // not JSON, so keep generic message
     }
     const error = new Error(message);
     error.status = response.status;
     throw error;
   }
 
-  if (response.status === 204) return null; // success with no body
+  if (response.status === 204) return null;
   return response.json();
 }
 
-export function getAllUsers() {
-  return request("/users");
-}
+const sendJson = (path, body) => request(path, {method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)});
 
-export function getUserById(id) {
-  return request(`/users/${id}`);
-}
+export const signUp = (email, password) => sendJson("/auth/signup", { email, password });
+export const logIn = async (email, password) =>
+  saveSession(await sendJson("/auth/login", { email, password }));
+export const getMe = () => request("/auth/me");
 
-export function createUser(formData) {
-  return request("/users", { method: "POST", body: formData });
-}
+export const getAllUsers = () => request("/users");
+export const getUserById = (id) => request(`/users/${id}`);
+export const createUser = (formData) => request("/users", { method: "POST", body: formData });
+export const updateUser = (id, formData) => request(`/users/${id}`, { method: "PUT", body: formData });
+export const deleteUser = (id) => request(`/users/${id}`, { method: "DELETE" });
+export const getConnections = (id) => request(`/users/${id}/connections`);
+export const disconnectUser = (id, otherId) =>
+  request(`/users/${id}/connections/${otherId}`, { method: "DELETE" });
 
-export function updateUser(id, formData) {
-  return request(`/users/${id}`, { method: "PUT", body: formData });
-}
-
-export function deleteUser(id) {
-  return request(`/users/${id}`, { method: "DELETE" });
-}
-
-// ---------- connections ----------
-// everyone user has connected with (server returns full user objects)
-export function getConnections(id) {
-  return request(`/users/${id}/connections`);
-}
-
-export function disconnectUser(id, otherId) {
-  return request(`/users/${id}/connections/${otherId}`, { method: "DELETE" });
-}
-
-// ---------- build request bodies ----------
-// used by create profile form to send everything
 export function buildUserFormData({ name, email, bio, major, graduationYear, image, halls, foods }) {
   const [firstName, ...restOfName] = name.trim().split(/\s+/);
-
   const formData = new FormData();
   formData.append("firstName", firstName);
   formData.append("lastName", restOfName.join(" "));
@@ -66,14 +53,11 @@ export function buildUserFormData({ name, email, bio, major, graduationYear, ima
   formData.append("diningHalls", JSON.stringify(halls ?? []));
   formData.append("favoriteFoods", JSON.stringify(foods ?? []));
   if (image) formData.append("image", image);
-
   return formData;
 }
 
-// used by profile edits to send only changed fields
 export function buildUpdateFormData(changes) {
   const formData = new FormData();
-
   if ("name" in changes) {
     const [firstName, ...restOfName] = changes.name.trim().split(/\s+/);
     formData.append("firstName", firstName);
@@ -84,13 +68,8 @@ export function buildUpdateFormData(changes) {
   }
   if ("halls" in changes) formData.append("diningHalls", JSON.stringify(changes.halls));
   if ("foods" in changes) formData.append("favoriteFoods", JSON.stringify(changes.foods));
-
-  if (changes.photoFile) {
-    formData.append("image", changes.photoFile);
-  } else if ("photoFile" in changes) {
-    formData.append("removeImage", "true");
-  }
-
+  if (changes.photoFile) formData.append("image", changes.photoFile);
+  else if ("photoFile" in changes) formData.append("removeImage", "true");
   return formData;
 }
 

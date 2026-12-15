@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useContext } from "react";
 import ProfilePhotoEditor from "../components/ProfilePhotoEditor";
 import EditableText from "../components/EditableText";
 import EditActions from "../components/EditActions";
@@ -7,6 +7,7 @@ import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import StudentCard from "../components/StudentCard";
 import { PlusIcon } from "../components/Icons";
+import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
@@ -36,8 +37,15 @@ function findSimilarStudents(profile, students) {
 }
 
 
-function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLogout }) {
-    const { connectedIds, pendingIds, toggleConnect } = useConnections(profile?.id);
+function MyProfile() {
+    const {
+        user: profile,
+        isRestoring: isLoading,
+        updateProfile: onUpdateProfile,
+        deleteProfile: onDeleteProfile,
+        logout: onLogout,
+    } = useContext(AuthContext);
+    const { connectedIds, pendingIds, toggleConnect } = useConnections();
     const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);
@@ -116,44 +124,20 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
             <div className="profile-layout">
                 {/* ---------- LEFT COLUMN ---------- */}
                 <aside className="profile-sidebar">
-                    <ProfilePhotoEditor
-                        photoUrl={profile.photoUrl}
-                        name={profile.name}
-                        onChangePhoto={handleChangePhoto}
-                        onRemovePhoto={handleRemovePhoto}
-                    />
+                    <ProfilePhotoEditor photoUrl={profile.photoUrl} name={profile.name} onChangePhoto={handleChangePhoto} onRemovePhoto={handleRemovePhoto}/>
 
                     <div className="profile-name-row">
-                        <EditableText
-                            label="name"
-                            value={profile.name}
-                            validate={validators.name}
-                            onSave={(name) => onUpdateProfile({ name })}
-                        >
+                        <EditableText label="name" value={profile.name} validate={validators.name} onSave={(name) => onUpdateProfile({ name })}>
                             <h1 className="profile-name">{profile.name}</h1>
                         </EditableText>
                     </div>
 
-                    <div className="profile-meta-row">
-                        <EditableText
-                            label="graduation year"
-                            value={profile.graduationYear}
-                            validate={validators.graduationYear}
-                            inputMode="numeric"
-                            maxLength={4}
-                            onSave={(graduationYear) => onUpdateProfile({ graduationYear })}
-                        >
+                    <div className="profile-meta-col">
+                        <EditableText label="graduation year" value={profile.graduationYear} validate={validators.graduationYear} inputMode="numeric" maxLength={4} onSave={(graduationYear) => onUpdateProfile({ graduationYear })}>
                             <span className="profile-meta">Class of {profile.graduationYear}</span>
                         </EditableText>
 
-                        <span className="meta-dot" aria-hidden="true">·</span>
-
-                        <EditableText
-                            label="major"
-                            value={profile.major}
-                            validate={validators.major}
-                            onSave={(major) => onUpdateProfile({ major })}
-                        >
+                        <EditableText label="major" value={profile.major} validate={validators.major} onSave={(major) => onUpdateProfile({ major })}>
                             <span className="profile-meta">{profile.major}</span>
                         </EditableText>
                     </div>
@@ -180,14 +164,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
                 <div className="profile-main">
                     <section className="profile-section">
                         <h2 className="profile-section-title">About me</h2>
-                        <EditableText
-                            label="about me"
-                            value={profile.bio}
-                            validate={validators.bio}
-                            multiline
-                            alignTop
-                            onSave={(bio) => onUpdateProfile({ bio })}
-                        >
+                        <EditableText label="about me" value={profile.bio} validate={validators.bio} multiline alignTop onSave={(bio) => onUpdateProfile({ bio })}>
                             <p className="profile-bio">{profile.bio}</p>
                         </EditableText>
                     </section>
@@ -196,17 +173,10 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
                         <h2 className="profile-section-title">My usual dining spots</h2>
                         <div className="inline-row">
                             <p className="profile-bio">
-                                {profile.halls.length > 0
-                                ? profile.halls.join(" · ")
-                                : "No dining halls selected yet."}
+                                {profile.halls.length > 0 ? profile.halls.join(" · ") : "No dining halls selected yet."}
                             </p>
                             {!isEditingHalls && (
-                                <button
-                                    type="button"
-                                    className="btn-outline btn-circle"
-                                    onClick={startEditingHalls}
-                                    aria-label="Edit dining halls"
-                                >
+                                <button type="button" className="btn-outline btn-circle" onClick={startEditingHalls} aria-label="Edit dining halls">
                                     <PlusIcon />
                                 </button>
                             )}
@@ -231,12 +201,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
                             }
                         >
                             {!isEditingFoods && (
-                                <button
-                                    type="button"
-                                    className="btn-outline btn-circle"
-                                    onClick={startEditingFoods}
-                                    aria-label="Add favorite foods"
-                                >
+                                <button type="button" className="btn-outline btn-circle" onClick={startEditingFoods} aria-label="Add favorite foods">
                                     <PlusIcon />
                                 </button>
                             )}
@@ -244,12 +209,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
 
                         {isEditingFoods && (
                             <div className="edit-panel">
-                                <FoodAddInput
-                                    existingFoods={draftFoods}
-                                    onAddFood={(food) => setDraftFoods([...draftFoods, food])}
-                                    suggestions={foodSuggestions}
-                                    autoFocus
-                                />
+                                <FoodAddInput existingFoods={draftFoods} onAddFood={(food) => setDraftFoods([...draftFoods, food])} suggestions={foodSuggestions} autoFocus />
                                 <EditActions onSave={saveFoods} onCancel={cancelFoods} />
                             </div>
                         )}
@@ -264,13 +224,7 @@ function MyProfile({ profile, isLoading, onUpdateProfile, onDeleteProfile, onLog
                         ) : (
                             <div className="similar-grid">
                                 {similarStudents.map((student) => (
-                                    <StudentCard
-                                        key={student.id}
-                                        student={student}
-                                        isConnected={connectedIds.includes(student.id)}
-                                        isPending={pendingIds.includes(student.id)}
-                                        onToggleConnect={toggleConnect}
-                                    />
+                                    <StudentCard key={student.id} student={student} isConnected={connectedIds.includes(student.id)} isPending={pendingIds.includes(student.id)} onToggleConnect={toggleConnect} />
                                 ))}
                             </div>
                         )}
