@@ -1,61 +1,34 @@
+import { useContext } from "react";
 import { NavLink, Link } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
-const links = [
-  { label: "Home", to: "/" },
-  { label: "Discover", to: "/discover" },
-  { label: "About", to: null },       // page doesn't exist yet
-];
+const iconClass = ({ isActive }) => (isActive ? "nav-icon active" : "nav-icon")
 
-// person with + icon for connection requests
-function RequestsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <line x1="19" y1="8" x2="19" y2="14" />
-      <line x1="16" y1="11" x2="22" y2="11" />
-    </svg>
-  );
-}
-
-function NavBar({ profile, isRestoring }) {
-  const isLoggedIn = profile !== null;
+function NavBar() {
+  const { user, isLoggedIn, isRestoring, logout } = useContext(AuthContext);
 
   return (
     <header className="navbar">
       <div className="navbar-logo">dinrs</div>
       <nav className="navbar-links">
-        {links.map((link) =>
-          link.to ? (
-            <NavLink
-              key={link.label}
-              to={link.to}
-              end={link.to === "/"}
-              className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}
-            >
-              {link.label}
-            </NavLink>
-          ) : (
-            <a key={link.label} href="#" className="nav-link">
-              {link.label}
-            </a>
-          )
-        )}
+        <NavLink to="/" end className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>Home</NavLink>
+        <NavLink to="/discover" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>Discover</NavLink>
       </nav>
 
       <div className="navbar-actions">
         {isRestoring ? null : isLoggedIn ? (
           <>
-            <NavLink to="/requests" aria-label="Connection requests" title="Connection requests" className={({ isActive }) => (isActive ? "nav-icon active" : "nav-icon")}>
-              <RequestsIcon />
+            <NavLink to="/requests" aria-label="Connection requests" title="Connection requests" className={iconClass}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="16" y1="11" x2="22" y2="11" />
+              </svg>
             </NavLink>
-            <NavLink to="/profile"
-              aria-label="My profile"
-              className={({ isActive }) => (isActive ? "navbar-avatar active" : "navbar-avatar")}
-            >
-              {profile.photoUrl ? (
-                <img src={profile.photoUrl} alt="" />
+            <NavLink to="/profile" aria-label="My profile" className={({ isActive }) => (isActive ? "navbar-avatar active" : "navbar-avatar")}>
+              {user.photoUrl ? (
+                <img src={user.photoUrl} alt="" />
               ) : (
                 <svg viewBox="0 0 80 80" aria-hidden="true">
                   <circle cx="40" cy="31" r="11" />
@@ -63,6 +36,7 @@ function NavBar({ profile, isRestoring }) {
                 </svg>
               )}
             </NavLink>
+            <button type="button" className="btn-outline" onClick={logout}>Log out</button>
           </>
         ) : (
           <>

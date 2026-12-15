@@ -1,12 +1,16 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import { getConnections, disconnectUser } from "../api/users";
 import { getRequests, sendRequest, cancelRequest } from "../api/requests";
 
-export default function useConnections(meId) {
+export default function useConnections() {
+  const { user } = useContext(AuthContext);
+  const meId = user?.id;
   const [connectedIds, setConnectedIds] = useState([]); 
   const [pendingIds, setPendingIds] = useState([]);     
   const busy = useRef(new Set());                       // ids with request in flight
 
+  // reload connections when log in/log out
   useEffect(() => {
     if (!meId) {
       setConnectedIds([]);
@@ -30,7 +34,7 @@ export default function useConnections(meId) {
   const toggleConnect = useCallback(
     async (otherId) => {
       if (!meId) {
-        alert("Create a profile first so you can connect with other students.");
+        alert("Log in first so you can connect with other students.");
         return;
       }
       if (busy.current.has(otherId)) return;

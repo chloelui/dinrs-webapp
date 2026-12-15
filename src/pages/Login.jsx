@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { logIn, signUp, getMe, getUserById } from "../api/users";
+import { signUp } from "../api/users";
+import { AuthContext } from "../context/AuthContext";
 
 function Login({ onLogin }) {
+    const { login } = useContext(AuthContext);
     const location = useLocation();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -20,10 +22,7 @@ function Login({ onLogin }) {
             setMessage(result.message);
             setIsFirstTime(false);
         } else {
-            await logIn(email, password);
-            const { profile } = await getMe();
-            if (!profile) setMessage("You don't have a profile yet. Use Sign up below.");
-            else onLogin(await getUserById(profile.id));
+            await login(email, password);
         }
         } catch (err) {
         setMessage(err.message);

@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useContext } from "react";
 import StudentCard from "../components/StudentCard";
+import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
@@ -8,21 +9,20 @@ const yearOptions = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
 
 const PAGE_SIZE = 8;
 
-function Discover({ isLoggedIn, myProfile }) {
-  const meId = myProfile?.id;
-
+function Discover() {
+  const { user, isLoggedIn } = useContext(AuthContext);
+  const meId = user?.id;
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({ diningHall: "", foodType: "", year: "" });
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const { connectedIds, pendingIds, toggleConnect } = useConnections(meId);
+  const { connectedIds, pendingIds, toggleConnect } = useConnections();
 
   // load students from server once, when page opens
   useEffect(() => {
     let ignore = false;
-
     async function loadUsers() {
       try {
         const data = await getAllUsers();
@@ -34,7 +34,6 @@ function Discover({ isLoggedIn, myProfile }) {
         if (!ignore) setIsLoading(false);
       }
     }
-
     loadUsers();
     return () => {
       ignore = true;
