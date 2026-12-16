@@ -176,6 +176,12 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px; color: #8a8f94; background: none; border: none; cursor: pointer; }
 .icon-btn:hover { color: var(--text); }
 
+/* soft gray plus button */
+.btn-plus { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; color: var(--muted); background: #dfe3e7; border: none; border-radius: 50%; cursor: pointer; transition: background 0.15s ease; }
+.btn-plus:hover { background: #d3d8dd; }
+.btn-plus:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.btn-plus svg { width: 18px; height: 18px; }
+
 /* ---------- edit mode ---------- */
 .editable-display { display: flex; align-items: center; gap: 8px; }
 .editable-display.align-top { align-items: flex-start; }
@@ -260,14 +266,6 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
 }
 
 /* ---------- make post from my profile ---------- */
-.make-post { margin-bottom: 24px; padding: 24px; background: var(--card-bg); border-radius: 14px; }
-.make-post-title { margin: 0 0 16px; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--text); }
-
-.make-post-open { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; margin: 12px auto 8px; padding: 0; color: var(--muted); background: #dfe3e7; border: none; border-radius: 50%; cursor: pointer; transition: background 0.15s ease; }
-.make-post-open:hover { background: #d3d8dd; }
-.make-post-open:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-.make-post-open svg { width: 34px; height: 34px; }
-
 .make-post-text { display: block; margin-bottom: 14px; }
 .make-post-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .make-post-options .filter-pill { max-width: 100%; }
@@ -523,7 +521,7 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .feed-post-header, .suggestion { display: flex; align-items: center; gap: 14px; }
 .feed-badge { padding: 4px 12px; font-size: 13px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); }
 .feed-badge.recommended { background: #f8ecdf; color: var(--accent); }
-.feed-text { margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feed-text { font-size: 15px; margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-image { display: block; width: 100%; max-height: 480px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
 .feed-common { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 16px; font-size: 14px; color: var(--muted); background: var(--card-bg); border-radius: 10px; }
 .btn-connect.feed-connect { width: auto; margin: 0; padding: 5px 14px; font-size: 14px; }
@@ -588,6 +586,16 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .student-info-meta-row .form-input-wide { max-width: 260px; }
 .meta-sep { color: var(--muted); }
 .student-info-meta-row:has(.editable-editing) .meta-sep { display: none; }
+
+/* ---------- make a post pop-up ---------- */
+.post-modal-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.45); }
+.post-modal { width: 100%; max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 28px; background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(26, 26, 26, 0.25); }
+.post-modal-title { margin: 0 0 18px; font-family: inherit; font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--text); }
+
+.activity-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.activity-header .student-section-title { margin: 0; }
+
+.own-actions .btn-outline, .own-actions .btn-danger { padding: 11px 28px; font-size: 16px; }
 
 @media (max-width: 900px) {
   .feed-page { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; row-gap: 24px; }

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import PostCard from "./PostCard";
 import usePosts from "../hooks/usePosts";
 
-function ActivityCard({ student, showAll = false }) {
+function ActivityCard({ student, showAll = false, headerAction }) {
     const { posts, updatePost, isLoading, error } = usePosts({ authorId: student.id });
 
     // newest first, whatever order the server returns
@@ -13,7 +13,12 @@ function ActivityCard({ student, showAll = false }) {
     return (
         <section className="activity-section">
             <div className={showAll ? undefined : "student-activity-card"}>
-                {!showAll && <h2 className="student-section-title">Activity</h2>}
+                {!showAll && (
+                    <div className="activity-header">
+                        <h2 className="student-section-title">Activity</h2>
+                        {headerAction}
+                    </div>
+                )}
 
                 {error && <p className="error-message">{error}</p>}
                 {isLoading && <p className="post-time">Loading...</p>}

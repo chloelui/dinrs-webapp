@@ -6,7 +6,7 @@ import DiningHallCheckboxes from "../components/DiningHallCheckboxes";
 import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import ActivityCard from "../components/ActivityCard";
-import MakePostCard from "../components/MakePostCard";
+import MakePostModal from "../components/MakePostModal";
 import SideColumn from "../components/SideColumn";
 import { PlusIcon } from "../components/Icons";
 import { AuthContext } from "../context/AuthContext";
@@ -29,6 +29,7 @@ function MyProfile() {
     const [isEditingFoods, setIsEditingFoods] = useState(false);
     const [draftFoods, setDraftFoods] = useState([]);
     const [activityVersion, setActivityVersion] = useState(0);
+    const [isPostOpen, setIsPostOpen] = useState(false);
 
     // load all students once
     useEffect(() => {
@@ -117,12 +118,12 @@ function MyProfile() {
                             </EditableText>
 
                             <div className="own-actions">
-                                <button type="button" className="btn-outline btn-small" onClick={onLogout}>
+                                <button type="button" className="btn-outline" onClick={onLogout}>
                                     Log out
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn-danger btn-small"
+                                    className="btn-danger"
                                     onClick={() => {
                                         if (window.confirm("Delete your profile? This can't be undone.")) {
                                             onDeleteProfile();
@@ -156,7 +157,7 @@ function MyProfile() {
                                     {profile.halls.length > 0 ? profile.halls.join(" ⋅ ") : "No dining halls selected yet."}
                                 </p>
                                 {!isEditingHalls && (
-                                    <button type="button" className="btn-outline btn-circle" onClick={startEditingHalls} aria-label="Edit dining halls">
+                                    <button type="button" className="btn-plus" onClick={startEditingHalls} aria-label="Edit dining halls">
                                         <PlusIcon />
                                     </button>
                                 )}
@@ -188,7 +189,7 @@ function MyProfile() {
                                 }
                             >
                                 {!isEditingFoods && (
-                                    <button type="button" className="btn-outline btn-circle" onClick={startEditingFoods} aria-label="Add favorite foods">
+                                    <button type="button" className="btn-plus" onClick={startEditingFoods} aria-label="Add favorite foods">
                                         <PlusIcon />
                                     </button>
                                 )}
@@ -203,13 +204,21 @@ function MyProfile() {
                         </div>
                     </section>
 
-                    {/* ---------- make a post + activity ---------- */}
-                    <MakePostCard hallOptions={hallOptions} onPosted={() => setActivityVersion((v) => v + 1)} />
-                    <ActivityCard key={activityVersion} student={{ id: profile.id, name: profile.name }} />
+                    {/* ---------- activity ---------- */}
+                    <ActivityCard key={activityVersion} student={{ id: profile.id, name: profile.name }} headerAction={
+                            <button type="button" className="btn-plus" onClick={() => setIsPostOpen(true)} aria-label="Make a post">
+                                <PlusIcon />
+                            </button>
+                        } 
+                    />
                 </div>
 
                 <SideColumn students={allStudents} similar={similar} />
             </div>
+
+            {isPostOpen && (
+                <MakePostModal hallOptions={hallOptions} onClose={() => setIsPostOpen(false)} onPosted={() => setActivityVersion((v) => v + 1)} />
+            )}
         </main>
     );
 }
