@@ -7,8 +7,8 @@ function ActivityCard({ student, showAll = false, headerAction }) {
 
     // newest first, whatever order the server returns
     const sorted = [...posts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const shown = showAll ? sorted : sorted.slice(0, 1);
-    const hasMore = !showAll && sorted.length > 1;
+    const shown = showAll ? sorted : sorted.slice(0, 3);
+    const hasMore = !showAll && sorted.length > 3;
 
     return (
         <section className="activity-section">
@@ -27,7 +27,7 @@ function ActivityCard({ student, showAll = false, headerAction }) {
                 )}
                 <div className="post-list">
                     {!isLoading && shown.map((post) => (
-                        <PostCard key={post.id} post={post} onChange={updatePost} />
+                        <PostCard key={post.id} post={post} onChange={updatePost} commentLimit={0} />
                     ))}
                 </div>
 

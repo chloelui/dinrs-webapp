@@ -5,7 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import { setLike, getComments, addComment, deleteComment, deletePost, timeAgo } from "../api/posts";
 import { CommentIcon, HeartIcon } from "./Icons";
 
-function PostCard({ post, onChange, badge, children, showAllComments = false }) {
+function PostCard({ post, onChange, badge, children, showAllComments = false, commentLimit = 3 }) {
     const { user } = useContext(AuthContext);
     const meId = user?.id;
     const navigate = useNavigate();
@@ -14,6 +14,7 @@ function PostCard({ post, onChange, badge, children, showAllComments = false }) 
     const [draft, setDraft] = useState("");
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
+    const linkOnly = !showAllComments && commentLimit === 0;
 
     async function run(action) {
         if (busy) return;
@@ -44,6 +45,10 @@ function PostCard({ post, onChange, badge, children, showAllComments = false }) 
     }
 
     function toggleComments() {
+        if (linkOnly) {
+            navigate(`/posts/${post.id}`);
+            return;
+        }
         setIsOpen(!isOpen);
         if (!isOpen) loadComments();
     }
@@ -92,8 +97,8 @@ function PostCard({ post, onChange, badge, children, showAllComments = false }) 
     }
 
     // decide which comments to show
-    const visibleComments = showAllComments ? comments : comments?.slice(-5);
-    const hasMoreComments = !showAllComments && comments?.length > 5;
+    const visibleComments = showAllComments ? comments : comments?.slice(-commentLimit);
+    const hasMoreComments = !showAllComments && (linkOnly ? post.commentCount > 0 : comments?.length > commentLimit);
 
     return (
         <article className="feed-post">
@@ -143,7 +148,7 @@ function PostCard({ post, onChange, badge, children, showAllComments = false }) 
             )}
             {hasMoreComments && (
                 <div className="activity-more">
-                    <Link to={`/posts/${post.id}`} className="activity-more-link" aria-label={`See all ${comments.length} comments on this post`}>
+                    <Link to={`/posts/${post.id}`} className="activity-more-link" aria-label={`See all ${post.commentCount} comments on this post`}>
                         More
                     </Link>
                 </div>
