@@ -7,6 +7,7 @@ import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import StudentCard from "../components/StudentCard";
 import ActivityCard from "../components/ActivityCard";
+import MakePostCard from "../components/MakePostCard";
 import { PlusIcon } from "../components/Icons";
 import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
@@ -39,19 +40,14 @@ function findSimilarStudents(profile, students) {
 
 
 function MyProfile() {
-    const {
-        user: profile,
-        isRestoring: isLoading,
-        updateProfile: onUpdateProfile,
-        deleteProfile: onDeleteProfile,
-        logout: onLogout,
-    } = useContext(AuthContext);
+    const { user: profile, isRestoring: isLoading, updateProfile: onUpdateProfile, deleteProfile: onDeleteProfile, logout: onLogout} = useContext(AuthContext);
     const { connectedIds, pendingIds, toggleConnect } = useConnections();
     const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);
     const [isEditingFoods, setIsEditingFoods] = useState(false);
     const [draftFoods, setDraftFoods] = useState([]);
+    const [activityVersion, setActivityVersion] = useState(0);
 
     // load all students once
     useEffect(() => {
@@ -64,10 +60,9 @@ function MyProfile() {
         };
     }, []);
 
-    const foodSuggestions = useMemo(
-        () => [...new Set(allStudents.flatMap((s) => s.foods))].sort(),
-        [allStudents]
-    );
+    const foodSuggestions = useMemo(() => [...new Set(allStudents.flatMap((s) => s.foods))].sort(), [allStudents]);
+
+    const hallOptions = useMemo(() => [...new Set([...allStudents.flatMap((s) => s.halls ?? []), ...(profile?.halls ?? [])])].sort(), [allStudents, profile]);
 
     if (isLoading) {
         return (
@@ -124,42 +119,46 @@ function MyProfile() {
         <main className="page">
             <div className="profile-layout">
                 {/* ---------- LEFT COLUMN ---------- */}
-                <aside className="profile-sidebar">
-                    <ProfilePhotoEditor photoUrl={profile.photoUrl} name={profile.name} onChangePhoto={handleChangePhoto} onRemovePhoto={handleRemovePhoto}/>
+                <div className="profile-left">
+                    <aside className="profile-sidebar">
+                        <ProfilePhotoEditor photoUrl={profile.photoUrl} name={profile.name} onChangePhoto={handleChangePhoto} onRemovePhoto={handleRemovePhoto}/>
 
-                    <div className="profile-name-row">
-                        <EditableText label="name" value={profile.name} validate={validators.name} onSave={(name) => onUpdateProfile({ name })}>
-                            <h1 className="profile-name">{profile.name}</h1>
-                        </EditableText>
-                    </div>
+                        <div className="profile-name-row">
+                            <EditableText label="name" value={profile.name} validate={validators.name} onSave={(name) => onUpdateProfile({ name })}>
+                                <h1 className="profile-name">{profile.name}</h1>
+                            </EditableText>
+                        </div>
 
-                    <div className="profile-meta-col">
-                        <EditableText label="graduation year" value={profile.graduationYear} validate={validators.graduationYear} inputMode="numeric" maxLength={4} onSave={(graduationYear) => onUpdateProfile({ graduationYear })}>
-                            <span className="profile-meta">Class of {profile.graduationYear}</span>
-                        </EditableText>
+                        <div className="profile-meta-col">
+                            <EditableText label="graduation year" value={profile.graduationYear} validate={validators.graduationYear} inputMode="numeric" maxLength={4} onSave={(graduationYear) => onUpdateProfile({ graduationYear })}>
+                                <span className="profile-meta">Class of {profile.graduationYear}</span>
+                            </EditableText>
 
-                        <EditableText label="major" value={profile.major} validate={validators.major} onSave={(major) => onUpdateProfile({ major })}>
-                            <span className="profile-meta">{profile.major}</span>
-                        </EditableText>
-                    </div>
+                            <EditableText label="major" value={profile.major} validate={validators.major} onSave={(major) => onUpdateProfile({ major })}>
+                                <span className="profile-meta">{profile.major}</span>
+                            </EditableText>
+                        </div>
 
-                    <div className="profile-account-actions">
-                        <button type="button" className="btn-outline btn-small" onClick={onLogout}>
-                            Log out
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-danger btn-small profile-delete"
-                            onClick={() => {
-                                if (window.confirm("Delete your profile? This can't be undone.")) {
-                                    onDeleteProfile();
-                                }
-                            }}
-                        >
-                            Delete profile
-                        </button>
-                    </div>
-                </aside>
+                        <div className="profile-account-actions">
+                            <button type="button" className="btn-outline btn-small" onClick={onLogout}>
+                                Log out
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-danger btn-small profile-delete"
+                                onClick={() => {
+                                    if (window.confirm("Delete your profile? This can't be undone.")) {
+                                        onDeleteProfile();
+                                    }
+                                }}
+                            >
+                                Delete profile
+                            </button>
+                        </div>
+                    </aside>
+
+                    <MakePostCard hallOptions={hallOptions} onPosted={() => setActivityVersion((v) => v + 1)} />
+                </div>
 
                 {/* ---------- RIGHT COLUMN ---------- */}
                 <div className="profile-main">
@@ -217,7 +216,7 @@ function MyProfile() {
                     </section>
 
                     <section className="profile-section">
-                        <ActivityCard student={{ id: profile.id, name: profile.name }} />
+                        <ActivityCard key={activityVersion} student={{ id: profile.id, name: profile.name }} />
                     </section>
 
                     <section className="profile-section">

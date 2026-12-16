@@ -1,21 +1,37 @@
+import { Link } from "react-router-dom";
 import PostCard from "./PostCard";
 import usePosts from "../hooks/usePosts";
 
-function ActivityCard({ student }) {
+function ActivityCard({ student, showAll = false }) {
     const { posts, updatePost, isLoading, error } = usePosts({ authorId: student.id });
 
+    const sorted = [...posts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const shown = showAll ? sorted : sorted.slice(0, 1);
+    const hasMore = !showAll && sorted.length > 1;
+
     return (
-        <section className="student-activity-card">
-            <h2 className="student-section-title">Activity</h2>
-            {error && <p className="error-message">{error}</p>}
-            {isLoading && <p className="post-time">Loading...</p>}
-            {!isLoading && !error && posts.length === 0 && (
-                <p className="post-time">{student.name} hasn't posted anything yet.</p>
-            )}
-            <div className="post-list">
-                {!isLoading && posts.map((post) => (
-                    <PostCard key={post.id} post={post} onChange={updatePost} />
-                ))}
+        <section className="activity-section">
+            {!showAll && <h2 className="student-section-title">Activity</h2>}
+
+            <div className={showAll ? undefined : "student-activity-card"}>
+                {error && <p className="error-message">{error}</p>}
+                {isLoading && <p className="post-time">Loading...</p>}
+                {!isLoading && !error && posts.length === 0 && (
+                    <p className="post-time">{student.name} hasn't posted anything yet.</p>
+                )}
+                <div className="post-list">
+                    {!isLoading && shown.map((post) => (
+                        <PostCard key={post.id} post={post} onChange={updatePost} />
+                    ))}
+                </div>
+
+                {hasMore && (
+                    <div className="activity-more">
+                        <Link to={`/students/${student.id}/posts`} className="activity-more-link" aria-label={`See all posts by ${student.name}`}>
+                            More
+                        </Link>
+                    </div>
+                )}
             </div>
         </section>
     );
