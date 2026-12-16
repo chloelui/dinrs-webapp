@@ -62,11 +62,11 @@ export default function Requests() {
             <span className="request-meta">{sender.major} · {sender.graduationYear}</span>
           </div>
           {/* accept/decline immediately removes that row */}
-          <div className="inline-row">
-            <button className="btn-primary btn-small" disabled={busyId === sender.id} onClick={() => respond(sender.id, "accept")}>
+          <div className="inline-row request-actions">
+            <button className="btn-primary" disabled={busyId === sender.id} onClick={() => respond(sender.id, "accept")}>
               Accept
             </button>
-            <button className="btn-outline btn-small" disabled={busyId === sender.id} onClick={() => respond(sender.id, "decline")}>
+            <button className="btn-outline" disabled={busyId === sender.id} onClick={() => respond(sender.id, "decline")}>
               Decline
             </button>
           </div>
