@@ -1,16 +1,16 @@
-import { useState, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Avatar from "./Avatar";
 import { AuthContext } from "../context/AuthContext";
 import { setLike, getComments, addComment, deleteComment, deletePost, timeAgo } from "../api/posts";
 import { CommentIcon, HeartIcon } from "./Icons";
 
-function PostCard({ post, onChange, badge, children }) {
+function PostCard({ post, onChange, badge, children, showAllComments = false }) {
     const { user } = useContext(AuthContext);
     const meId = user?.id;
     const navigate = useNavigate();
     const [comments, setComments] = useState(null); // only fetch comments once someone opens them
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(showAllComments);
     const [draft, setDraft] = useState("");
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
@@ -35,15 +35,23 @@ function PostCard({ post, onChange, badge, children }) {
         onChange(post.id, await setLike(post.id, !post.likedByMe));
     });
 
-    function toggleComments() {
-        setIsOpen(!isOpen);
-        if (isOpen) return;
+    function loadComments() {
         run(async () => {
             const list = await getComments(post.id);
             setComments(list);
             onChange(post.id, { commentCount: list.length });
         });
     }
+
+    function toggleComments() {
+        setIsOpen(!isOpen);
+        if (!isOpen) loadComments();
+    }
+
+    // load comments immediately on single-post page
+    useEffect(() => {
+        if (showAllComments) loadComments();
+    }, [post.id]);
 
     const submitComment = needLogin(async () => {
         if (!draft.trim()) return;
@@ -83,6 +91,10 @@ function PostCard({ post, onChange, badge, children }) {
         }
     }
 
+    // decide which comments to show
+    const visibleComments = showAllComments ? comments : comments?.slice(-5);
+    const hasMoreComments = !showAllComments && comments?.length > 5;
+
     return (
         <article className="feed-post">
             <header className="feed-post-header">
@@ -110,7 +122,7 @@ function PostCard({ post, onChange, badge, children }) {
             {message && <p className="request-meta" role="status">{message}</p>}
             {isOpen && (
                 <div className="comments">
-                    {comments?.map((c) => (
+                    {visibleComments?.map((c) => (
                         <div key={c.id} className="comment">
                             <Avatar src={c.author.profilePicture} />
                             <div className="request-text">
@@ -127,6 +139,13 @@ function PostCard({ post, onChange, badge, children }) {
                         <input className="search-input composer-input" aria-label="Write a comment" placeholder="Write a comment..." maxLength={500} value={draft} onChange={(e) => setDraft(e.target.value)} />
                         <button className="btn-primary" disabled={busy || !draft.trim()}>Reply</button>
                     </form>
+                </div>
+            )}
+            {hasMoreComments && (
+                <div className="activity-more">
+                    <Link to={`/posts/${post.id}`} className="activity-more-link" aria-label={`See all ${comments.length} comments on this post`}>
+                        More
+                    </Link>
                 </div>
             )}
         </article>

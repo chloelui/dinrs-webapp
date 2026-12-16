@@ -30,7 +30,7 @@ function PostPage() {
         <main className="page">
             <div className="student-profile">
                 <Link to="/posts" className="back-link">← Back to posts</Link>
-                {post ? <PostCard post={post} onChange={update} /> : <p className="empty-message">{status}</p>}
+                {post ? <PostCard post={post} onChange={update} showAllComments /> : <p className="empty-message">{status}</p>}
             </div>
         </main>
     );

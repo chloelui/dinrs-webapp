@@ -7,7 +7,7 @@ function ActivityCard({ student, showAll = false, headerAction }) {
 
     // newest first, whatever order the server returns
     const sorted = [...posts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const shown = showAll ? sorted : sorted.slice(0, 2);
+    const shown = showAll ? sorted : sorted.slice(0, 1);
     const hasMore = !showAll && sorted.length > 1;
 
     return (
