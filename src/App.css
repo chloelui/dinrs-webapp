@@ -187,15 +187,11 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
 .inline-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 
 /* ---------- my profile layout ---------- */
-.profile-layout { display: grid; grid-template-columns: 340px 1fr; gap: 48px; align-items: start; }
-.profile-sidebar { text-align: center; padding: 36px 24px; background: var(--green-light); border-radius: 14px; }
 .profile-sidebar .profile-meta,
 .profile-sidebar .icon-btn { color: #5f6569; }
 .profile-sidebar .icon-btn:hover { color: var(--text); }
 .profile-sidebar .editable-display { justify-content: center; }
 .profile-sidebar .edit-actions { justify-content: center; }
-.profile-main { min-width: 0; }
-.profile-account-actions { display: flex; justify-content: center; gap: 12px; margin-top: 32px; }
 .profile-account-actions .profile-delete { margin-top: 0; }
 
 /* profile photo + hover overlay */
@@ -245,9 +241,6 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
 }
 
 /* name + year/major */
-.profile-name-row {
-  margin: 24px 0 12px;
-}
 .profile-name {
   margin: 0;
   font-size: 36px;
@@ -255,49 +248,19 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
   line-height: 1.2;
   color:#1a1a1a;
 }
-.profile-meta-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.profile-delete {
-  margin-top: 32px;
-}
 .profile-meta {
   font-size: 16px;
   color: var(--muted);
 }
 
 /* right column sections */
-.profile-section {
-  margin-bottom: 40px;
-}
-.profile-section-title {
-  margin: 0 0 12px;
-  font-size: 28px;
-  font-weight: 700;
-  color:#1a1a1a;
-}
-.profile-bio {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--muted);
-}
 .profile-section .chip-row {
   align-items: center;
   margin-bottom: 0;
 }
-.similar-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
 
 /* ---------- make post from my profile ---------- */
-.profile-left { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-.make-post { padding: 24px; background: var(--card-bg); border-radius: 14px; }
+.make-post { margin-bottom: 24px; padding: 24px; background: var(--card-bg); border-radius: 14px; }
 .make-post-title { margin: 0 0 16px; font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--text); }
 
 .make-post-open { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; margin: 12px auto 8px; padding: 0; color: var(--muted); background: #dfe3e7; border: none; border-radius: 50%; cursor: pointer; transition: background 0.15s ease; }
@@ -600,9 +563,36 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .activity-posts { display: flex; flex-direction: column; gap: 20px; }
 .posts-page-title { margin: 8px 0 24px; font-family: inherit; font-size: 32px; font-weight: 700; line-height: 1.2; color: var(--text); }
 
+/* ---------- two-column layout for profiles ---------- */
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); column-gap: 32px; align-items: start; }
+.profile-column { min-width: 0; }
+
+/* gray background box  */
+.student-details-card { margin-bottom: 24px; padding: 28px 32px; background: var(--card-bg); border-radius: 14px; }
+.details-section + .details-section { margin-top: 28px; }
+.details-section .student-info-block { margin: 0; }
+.student-details-card .chip-row { align-items: center; margin-bottom: 0; }
+.student-details-card .chip { background: #fff; white-space: nowrap; }
+.student-info-card .student-info-meta { margin-bottom: 0; }
+
+/* editable photo in banner for my profile */
+.student-hero-editor { position: absolute; left: 40px; bottom: -60px; z-index: 1; }
+.student-hero-editor .profile-avatar { width: 120px; height: 120px; margin: 0; border: 4px solid #fff; }
+.student-hero-editor .avatar-overlay { gap: 8px; }
+.student-hero-editor .avatar-overlay .btn-circle { width: 38px; height: 38px; }
+
+/* info card extras */
+.own-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.student-info-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.student-info-meta-row .editable-editing { width: auto; min-width: 220px; }
+.student-info-meta-row .form-input-wide { max-width: 260px; }
+.meta-sep { color: var(--muted); }
+.student-info-meta-row:has(.editable-editing) .meta-sep { display: none; }
+
 @media (max-width: 900px) {
   .feed-page { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; row-gap: 24px; }
   .feed-sidebar { position: static; max-height: none; overflow: visible; }
+  .profile-grid { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
 }
 @media (max-width: 1100px) {
   .card-grid { grid-template-columns: repeat(2, 1fr); }
@@ -638,9 +628,10 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
   .form-input { max-width: 100%; }
   .similar-grid { grid-template-columns: 1fr; }
 
-  .checkbox-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-flow: row;
-  }
+  .checkbox-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+
+  .student-details-card { padding: 24px 20px; }
+  .student-hero-editor { left: 20px; bottom: -48px; }
+  .student-hero-editor .profile-avatar { width: 96px; height: 96px; }
+  .student-hero-editor .avatar-overlay .btn-circle { width: 32px; height: 32px; }
 }

@@ -5,14 +5,14 @@ import EditActions from "../components/EditActions";
 import DiningHallCheckboxes from "../components/DiningHallCheckboxes";
 import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
-import StudentCard from "../components/StudentCard";
 import ActivityCard from "../components/ActivityCard";
 import MakePostCard from "../components/MakePostCard";
+import SideColumn from "../components/SideColumn";
 import { PlusIcon } from "../components/Icons";
 import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
-import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
+import { findSimilarStudents } from "../utils/similar";
 
 const validators = {
   name: (v) => (v.split(/\s+/).filter(Boolean).length < 2 ? "Enter your first and last name." : ""),
@@ -21,27 +21,8 @@ const validators = {
   bio: (v) => (v === "" ? "Write a short bio." : ""),
 };
 
-// students sharing most dining halls + foods w/ current user
-function findSimilarStudents(profile, students) {
-  const myFoods = profile.foods.map((f) => f.toLowerCase());
-
-  return students
-    .filter((student) => student.id !== profile.id)
-    .map((student) => {
-      const sharedHalls = student.halls.filter((h) => profile.halls.includes(h)).length;
-      const sharedFoods = student.foods.filter((f) => myFoods.includes(f.toLowerCase())).length;
-      return { student, score: sharedHalls + sharedFoods };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map((item) => item.student);
-}
-
-
 function MyProfile() {
     const { user: profile, isRestoring: isLoading, updateProfile: onUpdateProfile, deleteProfile: onDeleteProfile, logout: onLogout} = useContext(AuthContext);
-    const { connectedIds, pendingIds, toggleConnect } = useConnections();
     const [allStudents, setAllStudents] = useState([]);
     const [isEditingHalls, setIsEditingHalls] = useState(false);
     const [draftHalls, setDraftHalls] = useState([]);
@@ -113,127 +94,121 @@ function MyProfile() {
     }
 
     /* ----- similar students ----- */
-    const similarStudents = findSimilarStudents(profile, allStudents);
+    const similar = findSimilarStudents(profile, allStudents);
 
     return (
         <main className="page">
-            <div className="profile-layout">
-                {/* ---------- LEFT COLUMN ---------- */}
-                <div className="profile-left">
-                    <aside className="profile-sidebar">
-                        <ProfilePhotoEditor photoUrl={profile.photoUrl} name={profile.name} onChangePhoto={handleChangePhoto} onRemovePhoto={handleRemovePhoto}/>
+            <div className="profile-grid">
+                <div className="profile-column">
 
-                        <div className="profile-name-row">
+                    {/* ---------- banner + editable photo ---------- */}
+                    <div className="student-hero">
+                        <div className="student-banner" aria-hidden="true"></div>
+                        <div className="student-hero-editor">
+                            <ProfilePhotoEditor photoUrl={profile.photoUrl} name={profile.name} onChangePhoto={handleChangePhoto} onRemovePhoto={handleRemovePhoto} />
+                        </div>
+                    </div>
+
+                    {/* ---------- name / meta / account buttons ---------- */}
+                    <section className="student-info-card">
+                        <div className="student-info-header">
                             <EditableText label="name" value={profile.name} validate={validators.name} onSave={(name) => onUpdateProfile({ name })}>
-                                <h1 className="profile-name">{profile.name}</h1>
+                                <h1 className="student-info-name">{profile.name}</h1>
                             </EditableText>
+
+                            <div className="own-actions">
+                                <button type="button" className="btn-outline btn-small" onClick={onLogout}>
+                                    Log out
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-danger btn-small"
+                                    onClick={() => {
+                                        if (window.confirm("Delete your profile? This can't be undone.")) {
+                                            onDeleteProfile();
+                                        }
+                                    }}
+                                >
+                                    Delete profile
+                                </button>
+                            </div>
                         </div>
 
-                        <div className="profile-meta-col">
+                        <div className="student-info-meta-row">
                             <EditableText label="graduation year" value={profile.graduationYear} validate={validators.graduationYear} inputMode="numeric" maxLength={4} onSave={(graduationYear) => onUpdateProfile({ graduationYear })}>
                                 <span className="profile-meta">Class of {profile.graduationYear}</span>
                             </EditableText>
+
+                            <span className="meta-sep" aria-hidden="true">·</span>
 
                             <EditableText label="major" value={profile.major} validate={validators.major} onSave={(major) => onUpdateProfile({ major })}>
                                 <span className="profile-meta">{profile.major}</span>
                             </EditableText>
                         </div>
+                    </section>
 
-                        <div className="profile-account-actions">
-                            <button type="button" className="btn-outline btn-small" onClick={onLogout}>
-                                Log out
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-danger btn-small profile-delete"
-                                onClick={() => {
-                                    if (window.confirm("Delete your profile? This can't be undone.")) {
-                                        onDeleteProfile();
-                                    }
-                                }}
+                    {/* ---------- usually at / about / favorite foods ---------- */}
+                    <section className="student-details-card">
+                        <div className="details-section">
+                            <h2 className="student-section-title">Usually at</h2>
+                            <div className="inline-row">
+                                <p className="student-info-block">
+                                    {profile.halls.length > 0 ? profile.halls.join(" ⋅ ") : "No dining halls selected yet."}
+                                </p>
+                                {!isEditingHalls && (
+                                    <button type="button" className="btn-outline btn-circle" onClick={startEditingHalls} aria-label="Edit dining halls">
+                                        <PlusIcon />
+                                    </button>
+                                )}
+                            </div>
+
+                            {isEditingHalls && (
+                                <div className="edit-panel">
+                                    <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} />
+                                    <EditActions onSave={saveHalls} onCancel={cancelHalls} />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="details-section">
+                            <h2 className="student-section-title">About</h2>
+                            <EditableText label="about me" value={profile.bio} validate={validators.bio} multiline alignTop onSave={(bio) => onUpdateProfile({ bio })}>
+                                <p className="student-info-block">{profile.bio}</p>
+                            </EditableText>
+                        </div>
+
+                        <div className="details-section">
+                            <h2 className="student-section-title">Favorite foods</h2>
+                            <FoodChipList
+                                foods={isEditingFoods ? draftFoods : profile.foods}
+                                onRemove={
+                                    isEditingFoods
+                                    ? (food) => setDraftFoods(draftFoods.filter((f) => f !== food))
+                                    : undefined
+                                }
                             >
-                                Delete profile
-                            </button>
-                        </div>
-                    </aside>
+                                {!isEditingFoods && (
+                                    <button type="button" className="btn-outline btn-circle" onClick={startEditingFoods} aria-label="Add favorite foods">
+                                        <PlusIcon />
+                                    </button>
+                                )}
+                            </FoodChipList>
 
+                            {isEditingFoods && (
+                                <div className="edit-panel">
+                                    <FoodAddInput existingFoods={draftFoods} onAddFood={(food) => setDraftFoods([...draftFoods, food])} suggestions={foodSuggestions} autoFocus />
+                                    <EditActions onSave={saveFoods} onCancel={cancelFoods} />
+                                </div>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* ---------- make a post + activity ---------- */}
                     <MakePostCard hallOptions={hallOptions} onPosted={() => setActivityVersion((v) => v + 1)} />
+                    <ActivityCard key={activityVersion} student={{ id: profile.id, name: profile.name }} />
                 </div>
 
-                {/* ---------- RIGHT COLUMN ---------- */}
-                <div className="profile-main">
-                    <section className="profile-section">
-                        <h2 className="profile-section-title">About me</h2>
-                        <EditableText label="about me" value={profile.bio} validate={validators.bio} multiline alignTop onSave={(bio) => onUpdateProfile({ bio })}>
-                            <p className="profile-bio">{profile.bio}</p>
-                        </EditableText>
-                    </section>
-
-                    <section className="profile-section">
-                        <h2 className="profile-section-title">My usual dining spots</h2>
-                        <div className="inline-row">
-                            <p className="profile-bio">
-                                {profile.halls.length > 0 ? profile.halls.join(" · ") : "No dining halls selected yet."}
-                            </p>
-                            {!isEditingHalls && (
-                                <button type="button" className="btn-outline btn-circle" onClick={startEditingHalls} aria-label="Edit dining halls">
-                                    <PlusIcon />
-                                </button>
-                            )}
-                        </div>
-
-                        {isEditingHalls && (
-                            <div className="edit-panel">
-                                <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} />
-                                <EditActions onSave={saveHalls} onCancel={cancelHalls} />
-                            </div>
-                        )}
-                    </section>
-
-                    <section className="profile-section">
-                        <h2 className="profile-section-title">Favorite foods</h2>
-                        <FoodChipList
-                            foods={isEditingFoods ? draftFoods : profile.foods}
-                            onRemove={
-                                isEditingFoods
-                                ? (food) => setDraftFoods(draftFoods.filter((f) => f !== food))
-                                : undefined
-                            }
-                        >
-                            {!isEditingFoods && (
-                                <button type="button" className="btn-outline btn-circle" onClick={startEditingFoods} aria-label="Add favorite foods">
-                                    <PlusIcon />
-                                </button>
-                            )}
-                        </FoodChipList>
-
-                        {isEditingFoods && (
-                            <div className="edit-panel">
-                                <FoodAddInput existingFoods={draftFoods} onAddFood={(food) => setDraftFoods([...draftFoods, food])} suggestions={foodSuggestions} autoFocus />
-                                <EditActions onSave={saveFoods} onCancel={cancelFoods} />
-                            </div>
-                        )}
-                    </section>
-
-                    <section className="profile-section">
-                        <ActivityCard key={activityVersion} student={{ id: profile.id, name: profile.name }} />
-                    </section>
-
-                    <section className="profile-section">
-                        <h2 className="profile-section-title">Students with similar tastes</h2>
-                        {similarStudents.length === 0 ? (
-                            <p className="profile-bio">
-                                Add dining halls or favorite foods to see students with similar tastes.
-                            </p>
-                        ) : (
-                            <div className="similar-grid">
-                                {similarStudents.map((student) => (
-                                    <StudentCard key={student.id} student={student} isConnected={connectedIds.includes(student.id)} isPending={pendingIds.includes(student.id)} onToggleConnect={toggleConnect} />
-                                ))}
-                            </div>
-                        )}
-                    </section>
-                </div>
+                <SideColumn students={allStudents} similar={similar} />
             </div>
         </main>
     );

@@ -1,11 +1,13 @@
 import { useState, useEffect, useContext } from "react";
 import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import FoodChipList from "../components/FoodChipList";
+import ActivityCard from "../components/ActivityCard";
+import SideColumn from "../components/SideColumn";
 import { AuthContext } from "../context/AuthContext";
-import { getUserById } from "../api/users";
+import { getUserById, getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
-import ActivityCard from "../components/ActivityCard";
+import { findSimilarStudents } from "../utils/similar";
 
 // photo or gray avatar default
 function Avatar({ student }) {
@@ -27,6 +29,7 @@ function StudentProfile() {
     const { connectedIds, pendingIds, toggleConnect } = useConnections();
 
     const [student, setStudent] = useState(null);
+    const [allStudents, setAllStudents] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState("");
@@ -54,7 +57,22 @@ function StudentProfile() {
         };
     }, [id]);
 
-    // visiting your own card should take you to your editable profile
+    useEffect(() => {
+        let ignore = false;
+        getAllUsers().then((data) => {
+            if (!ignore) setAllStudents(data.map(toCardShape));
+        }).catch((err) => console.error(err));
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // clicking sidebar suggestion swaps profile, start back at top
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [id]);
+
+    // visiting own card takes to your editable profile
     if (myProfile && String(myProfile.id) === String(id)) {
         return <Navigate to="/profile" replace />;
     }
@@ -86,6 +104,7 @@ function StudentProfile() {
     const isPending = pendingIds.includes(student.id);
     const halls = student.halls ?? [];
     const foods = student.foods ?? [];
+    const similar = findSimilarStudents(student, allStudents, [myProfile?.id]);
 
     function handleConnect() {
         if (!myProfile) {
@@ -106,50 +125,65 @@ function StudentProfile() {
 
     return (
         <main className="page">
-            <div className="student-profile">
+            <div className="profile-grid">
+                <div className="profile-column">
 
-                {/* ---------- banner + photo ---------- */}
-                <div className="student-hero">
-                    <div className="student-banner" aria-hidden="true"></div>
-                    <div className="student-hero-avatar">
-                        <Avatar student={student} />
-                    </div>
-                </div>
-
-                {/* ---------- info card ---------- */}
-                <section className="student-info-card">
-                    <div className="student-info-header">
-                        <h1 className="student-info-name">{student.name}</h1>
-                        <div className="student-profile-actions">
-                            <button type="button" className="btn-outline" onClick={handleMessage} title="Messaging coming soon">
-                                Message
-                            </button>
-                            <button type="button" className={`btn-connect${isConnected ? " connected" : ""}${isPending ? " pending" : ""}`} onClick={handleConnect}>
-                                {isConnected ? "Connected" : isPending ? "Pending" : "Connect"}
-                            </button>
+                    {/* ---------- banner + photo ---------- */}
+                    <div className="student-hero">
+                        <div className="student-banner" aria-hidden="true"></div>
+                        <div className="student-hero-avatar">
+                            <Avatar student={student} />
                         </div>
                     </div>
 
-                    <p className="student-info-meta">
-                        {student.year} · {student.major}
-                    </p>
+                    {/* ---------- name / meta / buttons ---------- */}
+                    <section className="student-info-card">
+                        <div className="student-info-header">
+                            <h1 className="student-info-name">{student.name}</h1>
+                            <div className="student-profile-actions">
+                                <button type="button" className="btn-outline" onClick={handleMessage} title="Messaging coming soon">
+                                    Message
+                                </button>
+                                <button type="button" className={`btn-connect${isConnected ? " connected" : ""}${isPending ? " pending" : ""}`} onClick={handleConnect}>
+                                    {isConnected ? "Connected" : isPending ? "Pending" : "Connect"}
+                                </button>
+                            </div>
+                        </div>
 
-                    <h2 className="student-section-title">Usually at</h2>
-
-                    {halls.length > 0 && (
-                        <p className="student-info-block student-info-halls">
-                            <span>{halls.join(", ")}</span>
+                        <p className="student-info-meta">
+                            {student.year} · {student.major}
                         </p>
-                    )}
+                    </section>
 
-                    <h2 className="student-section-title">About</h2>
-                    {student.bio && <p className="student-info-block">{student.bio}</p>}
+                    {/* ---------- usually at / about / favorite foods ---------- */}
+                    <section className="student-details-card">
+                        <div className="details-section">
+                            <h2 className="student-section-title">Usually at</h2>
+                            <p className="student-info-block">
+                                {halls.length > 0 ? halls.join(" ⋅ ") : "No dining halls listed yet."}
+                            </p>
+                        </div>
 
-                    {foods.length > 0 && <FoodChipList foods={foods} />}
-                </section>
+                        <div className="details-section">
+                            <h2 className="student-section-title">About</h2>
+                            <p className="student-info-block">{student.bio || "No bio yet."}</p>
+                        </div>
 
-                {/* ---------- activity card ---------- */}
-                <ActivityCard student={student} />
+                        <div className="details-section">
+                            <h2 className="student-section-title">Favorite foods</h2>
+                            {foods.length > 0 ? (
+                                <FoodChipList foods={foods} />
+                            ) : (
+                                <p className="student-info-block">No favorite foods yet.</p>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* ---------- activity ---------- */}
+                    <ActivityCard key={student.id} student={student} />
+                </div>
+
+                <SideColumn students={allStudents} similar={similar} />
             </div>
         </main>
     );
