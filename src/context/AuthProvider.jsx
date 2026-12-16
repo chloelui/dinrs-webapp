@@ -5,8 +5,9 @@ import { logIn, getMe, getUserById, updateUser, deleteUser, buildUpdateFormData,
 import { hasSession, clearSession } from "../api/session";
 
 async function loadMyProfile() {
-  const { profile } = await getMe();
-  return profile ? userToProfile(await getUserById(profile.id)) : null;
+  const { email, profile } = await getMe();
+  if (!profile) return null;
+  return { ...userToProfile(await getUserById(profile.id)), email };
 }
 
 export function AuthProvider({ children }) {
