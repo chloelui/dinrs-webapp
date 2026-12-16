@@ -2,23 +2,23 @@ import { useContext } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
-const iconClass = ({ isActive }) => (isActive ? "nav-icon active" : "nav-icon")
+const linkClass = ({ isActive }) => (isActive ? "nav-link active" : "nav-link");
 
 function NavBar() {
   const { user, isLoggedIn, isRestoring, logout } = useContext(AuthContext);
 
   return (
     <header className="navbar">
-      <div className="navbar-logo">dinrs</div>
+      <Link to="/" className="navbar-logo">dinrs</Link>
       <nav className="navbar-links">
-        <NavLink to="/" end className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>Home</NavLink>
-        <NavLink to="/discover" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>Discover</NavLink>
+        <NavLink to="/posts" className={linkClass}>Posts</NavLink>
+        <NavLink to="/discover" className={linkClass}>Discover</NavLink>
+        <a href="#" className="nav-link">About</a>
       </nav>
-
       <div className="navbar-actions">
         {isRestoring ? null : isLoggedIn ? (
           <>
-            <NavLink to="/requests" aria-label="Connection requests" title="Connection requests" className={iconClass}>
+            <NavLink to="/requests" aria-label="Connection requests" title="Connection requests" className={({ isActive }) => (isActive ? "nav-icon active" : "nav-icon")}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                 <circle cx="9" cy="7" r="4" />

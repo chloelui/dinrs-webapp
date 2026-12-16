@@ -5,7 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import { getUserById } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
-import { getDummyPosts } from "../data/placeholders";
+import ActivityCard from "../components/ActivityCard";
 
 // photo or gray avatar default
 function Avatar({ student }) {
@@ -87,9 +87,6 @@ function StudentProfile() {
     const halls = student.halls ?? [];
     const foods = student.foods ?? [];
 
-    // PLACEHOLDER: replace with real posts once posting exists
-    const posts = getDummyPosts(student);
-
     function handleConnect() {
         if (!myProfile) {
             navigate("/login");
@@ -152,30 +149,7 @@ function StudentProfile() {
                 </section>
 
                 {/* ---------- activity card ---------- */}
-                <section className="student-activity-card">
-                    <h2 className="student-section-title">Activity</h2>
-
-                    {posts.length === 0 ? (
-                        <p className="student-info-block">{student.name} hasn't posted yet.</p>
-                    ) : (
-                        <ul className="post-list">
-                            {posts.map((post) => (
-                                <li key={post.id} className="post">
-                                    <div className="post-header">
-                                        <div className="post-avatar">
-                                            <Avatar student={student} />
-                                        </div>
-                                        <div>
-                                            <p className="post-author">{student.name}</p>
-                                            <p className="post-time">{post.postedAt}</p>
-                                        </div>
-                                    </div>
-                                    <p className="post-text">{post.text}</p>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <ActivityCard student={student} />
             </div>
         </main>
     );

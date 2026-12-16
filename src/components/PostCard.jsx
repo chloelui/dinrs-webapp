@@ -1,0 +1,135 @@
+import { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Avatar from "./Avatar";
+import { AuthContext } from "../context/AuthContext";
+import { setLike, getComments, addComment, deleteComment, deletePost, timeAgo } from "../api/posts";
+
+function PostCard({ post, onChange, badge, children }) {
+    const { user } = useContext(AuthContext);
+    const meId = user?.id;
+    const navigate = useNavigate();
+    const [comments, setComments] = useState(null); // only fetch comments once someone opens them
+    const [isOpen, setIsOpen] = useState(false);
+    const [draft, setDraft] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState("");
+
+    async function run(action) {
+        if (busy) return;
+        setBusy(true);
+        setMessage("");
+        try {
+            await action();
+        } catch (err) {
+            setMessage(err.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    // send logged-out visitors to login page instead of letting them like/comment
+    const needLogin = (action) => () => (meId ? run(action) : navigate("/login"));
+
+    const toggleLike = needLogin(async () => {
+        onChange(post.id, await setLike(post.id, !post.likedByMe));
+    });
+
+    function toggleComments() {
+        setIsOpen(!isOpen);
+        if (isOpen) return;
+        run(async () => {
+            const list = await getComments(post.id);
+            setComments(list);
+            onChange(post.id, { commentCount: list.length });
+        });
+    }
+
+    const submitComment = needLogin(async () => {
+        if (!draft.trim()) return;
+        const saved = await addComment(post.id, draft);
+        const list = [...(comments ?? []), saved];
+        setComments(list);
+        setDraft("");
+        onChange(post.id, { commentCount: list.length });
+    });
+
+    const removeComment = (id) =>
+        run(async () => {
+            await deleteComment(id);
+            const list = comments.filter((c) => c.id !== id);
+            setComments(list);
+            onChange(post.id, { commentCount: list.length });
+        });
+
+    const removePost = () => {
+        if (!window.confirm("Delete this post?")) return;
+        run(async () => {
+            await deletePost(post.id);
+            onChange(post.id, null);
+        });
+    };
+
+    async function share() {
+        const url = `${window.location.origin}/posts/${post.id}`;
+        try {
+            if (navigator.share) await navigator.share({ title: `${post.author.name} on dinrs`, url });
+            else {
+                await navigator.clipboard.writeText(url);
+                setMessage("Link copied");
+            }
+        } catch (err) {
+            if (err.name !== "AbortError") setMessage(`Copy this link: ${url}`);
+        }
+    }
+
+    return (
+        <article className="feed-post">
+            <header className="feed-post-header">
+                <Avatar src={post.author.profilePicture} />
+                <div className="request-text">
+                    <Link to={`/students/${post.authorId}`} className="request-name">{post.author.name}</Link>
+                    <Link to={`/posts/${post.id}`} className="request-meta">
+                        {post.diningHall && `${post.diningHall} · `}{timeAgo(post.createdAt)}
+                    </Link>
+                </div>
+                {badge}
+            </header>
+            <p className="feed-text">{post.content}</p>
+            {post.imageUrl && <img className="feed-image" src={post.imageUrl} alt={`Shared by ${post.author.name}`} />}
+            {children}
+
+            <footer className="feed-actions">
+                <button type="button" aria-pressed={post.likedByMe} onClick={toggleLike}>
+                    {post.likedByMe ? "♥" : "♡"} {post.likeCount} Like
+                </button>
+                <button type="button" aria-expanded={isOpen} onClick={toggleComments}>💬 {post.commentCount} Comment</button>
+                <button type="button" onClick={share}>↗ Share</button>
+                {meId === post.authorId && <button type="button" onClick={removePost}>Delete</button>}
+            </footer>
+            {message && <p className="request-meta" role="status">{message}</p>}
+            {isOpen && (
+                <div className="comments">
+                    {comments?.map((c) => (
+                        <div key={c.id} className="comment">
+                            <Avatar src={c.author.profilePicture} />
+                            <div className="request-text">
+                                <Link to={`/students/${c.author.id}`} className="post-author">{c.author.name}</Link>
+                                <span className="feed-comment-text">{c.content}</span>
+                                <span className="post-time">{timeAgo(c.createdAt)}</span>
+                            </div>
+                            {meId === c.author.id && (
+                                <button type="button" className="back-link" onClick={() => removeComment(c.id)}>Delete</button>
+                            )}
+                        </div>
+                    ))}
+                    <form className="comment-form" onSubmit={(e) => { e.preventDefault(); submitComment(); }}>
+                        <input className="search-input composer-input" aria-label="Write a comment" placeholder="Write a comment..." maxLength={500} value={draft} onChange={(e) => setDraft(e.target.value)} />
+                        <button className="btn-primary" disabled={busy || !draft.trim()}>Reply</button>
+                    </form>
+                </div>
+            )}
+        </article>
+    );
+}
+
+export default PostCard;

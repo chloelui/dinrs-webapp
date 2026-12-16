@@ -6,6 +6,7 @@ import DiningHallCheckboxes from "../components/DiningHallCheckboxes";
 import FoodChipList from "../components/FoodChipList";
 import FoodAddInput from "../components/FoodAddInput";
 import StudentCard from "../components/StudentCard";
+import ActivityCard from "../components/ActivityCard";
 import { PlusIcon } from "../components/Icons";
 import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
@@ -213,6 +214,10 @@ function MyProfile() {
                                 <EditActions onSave={saveFoods} onCancel={cancelFoods} />
                             </div>
                         )}
+                    </section>
+
+                    <section className="profile-section">
+                        <ActivityCard student={{ id: profile.id, name: profile.name }} />
                     </section>
 
                     <section className="profile-section">
