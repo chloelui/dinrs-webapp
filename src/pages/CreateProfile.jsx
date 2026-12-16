@@ -12,6 +12,8 @@ const FIELDS = [
   { name: "graduationYear", label: "Graduation year", placeholder: "e.g., 2028" },
   { name: "major", label: "Major", placeholder: "e.g., Biology" },
 ];
+const MAX_HALLS = 5;
+const MAX_FOODS = 10;
 
 // empty object means sign-up form is valid
 function validate(values, image) {
@@ -83,12 +85,12 @@ function CreateProfile() {
             <PhotoUpload file={image} error={errors.image} onFileChange={(file) => { setImage(file); setErrors({ ...errors, image: undefined }); }} />
           </div>
           <fieldset className="form-field">
-            <legend className="form-label">Dining halls you visit</legend>
-            <DiningHallCheckboxes selected={halls} onChange={setHalls} />
+            <legend className="form-label">Dining halls you visit (up to 5)</legend>
+            <DiningHallCheckboxes selected={halls} onChange={setHalls} max={MAX_HALLS} />
           </fieldset>
           <div className="form-field">
-            <span className="form-label">Favorite foods</span>
-            <FoodChipInput foods={foods} onFoodsChange={setFoods} />
+            <span className="form-label">Favorite foods (up to 10)</span>
+            <FoodChipInput foods={foods} onFoodsChange={setFoods} max={MAX_FOODS} />
           </div>
           {submitError && <p className="form-error">{submitError}</p>}
           <div className="form-actions">

@@ -48,7 +48,7 @@ a { color: inherit; text-decoration: none; }
 .search-input::placeholder { color: var(--muted); opacity: 1; }
 .filter-pill {
   appearance: none;
-  background-color: #fff;
+  background-color: transparent;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23b5651d'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -59,6 +59,7 @@ a { color: inherit; text-decoration: none; }
   font-size: 14px;
   cursor: pointer;
 }
+.filter-pill option { background: #fff; color: var(--text); }
 
 .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .student-card { position: relative; display: flex; flex-direction: column; height: 280px; padding: 20px; text-align: left; background: var(--card-bg); border-radius: 14px; transition: box-shadow 0.15s ease; }
@@ -155,7 +156,7 @@ textarea.form-input { height: auto; min-height: 96px; padding: 10px 12px; resize
 
 /* food chips */
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; font-size: 14px; color: var(--accent); background: var(--card-bg); border: 1px solid var(--accent); border-radius: 999px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; font-size: 14px; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 999px; }
 .chip-remove { padding: 0; font-size: 16px; line-height: 1; color: var(--accent); background: none; border: none; cursor: pointer; }
 .food-add-row { display: flex; align-items: center; gap: 12px; }
 .food-add-row .form-input { flex: 1; }
@@ -434,10 +435,7 @@ svg.avatar-fill {
 .student-info-card .chip-row {
   margin-bottom: 0;
 }
-.student-info-card .chip {
-  background: #fff;
-  white-space: nowrap;
-}
+.student-info-card .chip { white-space: nowrap; }
 .student-info-halls {
   display: flex;
   align-items: flex-start;
@@ -570,7 +568,7 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .details-section + .details-section { margin-top: 28px; }
 .details-section .student-info-block { margin: 0; }
 .student-details-card .chip-row { align-items: center; margin-bottom: 0; }
-.student-details-card .chip { background: #fff; white-space: nowrap; }
+.student-details-card .chip { white-space: nowrap; }
 .student-info-card .student-info-meta { margin-bottom: 0; }
 
 /* editable photo in banner for my profile */
@@ -596,6 +594,12 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .activity-header .student-section-title { margin: 0; }
 
 .own-actions .btn-outline, .own-actions .btn-danger { padding: 11px 28px; font-size: 16px; }
+
+.limit-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.checkbox-row.is-locked { opacity: 0.45; cursor: not-allowed; }
+.checkbox-row.is-locked input { cursor: not-allowed; }
+.btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+.food-add-row .form-input:disabled { background: var(--card-bg); cursor: not-allowed; }
 
 @media (max-width: 900px) {
   .feed-page { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; row-gap: 24px; }

@@ -165,7 +165,7 @@ function MyProfile() {
 
                             {isEditingHalls && (
                                 <div className="edit-panel">
-                                    <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} />
+                                    <DiningHallCheckboxes selected={draftHalls} onChange={setDraftHalls} max={5} />
                                     <EditActions onSave={saveHalls} onCancel={cancelHalls} />
                                 </div>
                             )}
@@ -197,7 +197,7 @@ function MyProfile() {
 
                             {isEditingFoods && (
                                 <div className="edit-panel">
-                                    <FoodAddInput existingFoods={draftFoods} onAddFood={(food) => setDraftFoods([...draftFoods, food])} suggestions={foodSuggestions} autoFocus />
+                                    <FoodAddInput existingFoods={draftFoods} onAddFood={(food) => setDraftFoods([...draftFoods, food])} suggestions={foodSuggestions} autoFocus max={10} />
                                     <EditActions onSave={saveFoods} onCancel={cancelFoods} />
                                 </div>
                             )}
