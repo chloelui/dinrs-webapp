@@ -9,6 +9,7 @@ import useConnections from "../hooks/useConnections";
 import { getAllUsers } from "../api/users";
 import { createPost } from "../api/posts";
 import { toCardShape } from "../utils/students";
+import { ImageIcon } from "../components/Icons";
 
 const TABS = ["All posts", "Connections", "Recommended"];
 
@@ -129,7 +130,8 @@ function Posts() {
                         {hallOptions}
                     </select>
                     <label className="photo-pick">
-                        🖼 {image ? image.name : "Photo"}
+                        <ImageIcon />
+                        <span>{image ? image.name : "Photo"}</span>
                         <input key={fileKey} type="file" accept="image/*" className="visually-hidden" onChange={(e) => setImage(e.target.files[0] ?? null)} />
                     </label>
                     <button className="btn-primary" disabled={!draft.trim() || isPosting}>

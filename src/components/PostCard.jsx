@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Avatar from "./Avatar";
 import { AuthContext } from "../context/AuthContext";
 import { setLike, getComments, addComment, deleteComment, deletePost, timeAgo } from "../api/posts";
+import { CommentIcon, HeartIcon } from "./Icons";
 
 function PostCard({ post, onChange, badge, children }) {
     const { user } = useContext(AuthContext);
@@ -100,9 +101,9 @@ function PostCard({ post, onChange, badge, children }) {
 
             <footer className="feed-actions">
                 <button type="button" aria-pressed={post.likedByMe} onClick={toggleLike}>
-                    {post.likedByMe ? "♥" : "♡"} {post.likeCount} Like
+                    <HeartIcon filled={post.likedByMe} /> {post.likeCount} Like
                 </button>
-                <button type="button" aria-expanded={isOpen} onClick={toggleComments}>💬 {post.commentCount} Comment</button>
+                <button type="button" aria-expanded={isOpen} onClick={toggleComments}><CommentIcon /> {post.commentCount} Comment</button>
                 <button type="button" onClick={share}>↗ Share</button>
                 {meId === post.authorId && <button type="button" onClick={removePost}>Delete</button>}
             </footer>
