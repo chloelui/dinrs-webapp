@@ -13,7 +13,7 @@ function NavBar() {
       <nav className="navbar-links">
         <NavLink to="/posts" className={linkClass}>Posts</NavLink>
         <NavLink to="/discover" className={linkClass}>Discover</NavLink>
-        <a href="#" className="nav-link">About</a>
+        <NavLink to="/about" className={linkClass}>About</NavLink>
       </nav>
       <div className="navbar-actions">
         {isRestoring ? null : isLoggedIn ? (

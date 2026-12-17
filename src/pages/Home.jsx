@@ -43,7 +43,7 @@ function Home() {
 
     return (
         <main>
-            {/* HERO */}
+            {/* hero */}
             <section className="section hero">
                 <div className="hero-text">
                     <h1 className="hero-title">Everyone is a diner</h1>
@@ -56,7 +56,7 @@ function Home() {
                 <img className="hero-image" src="/hero.jpg" alt="Friends sharing a meal around a table" />
             </section>
 
-            {/* HOW IT WORKS */}
+            {/* how it works */}
             <section className="how-it-works">
                 <div className="section">
                     <h2 className="section-title">How it works.</h2>
@@ -72,7 +72,7 @@ function Home() {
                 </div>
             </section>
 
-            {/* FEATURED STUDENTS */}
+            {/* featured students */}
             <section className="section">
                 <h2 className="section-title">Featured students</h2>
 

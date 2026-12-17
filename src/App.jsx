@@ -17,6 +17,8 @@ import StudentProfile from "./pages/StudentProfile";
 import Posts from "./pages/Posts";
 import PostPage from "./pages/PostPage";
 import StudentPosts from "./pages/StudentPosts";
+import About from "./pages/About";
+import ContactUs from "./pages/ContactUs";
 
 function AppRoutes() {
   const { isLoggedIn } = useContext(AuthContext);
@@ -35,6 +37,8 @@ function AppRoutes() {
         <Route path="/requests" element={<ProtectedRoute><Requests /></ProtectedRoute>} />
         <Route path="/students/:id" element={<StudentProfile />} />
         <Route path="/students/:id/posts" element={<StudentPosts />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<ProtectedRoute><ContactUs /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
