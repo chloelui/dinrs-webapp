@@ -590,8 +590,10 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .food-add-row .form-input:disabled { background: var(--card-bg); cursor: not-allowed; }
 
 /* ---------- about + contact ---------- */
+.hero.about-hero { padding-top: 170px; padding-bottom: 170px; }
+.about-copy { width: 100%; max-width: 515px; margin: 0 auto; }
 .about-text { margin: 0; font-size: 16px; line-height: 1.7; color: var(--muted); }
-.form-title.has-subtitle { margin-bottom: 8px; }
+.form-title.has-subtitle { margin-bottom: 20px; }
 .word-count { margin: 6px 0 0; font-size: 13px; color: var(--muted); text-align: right; }
 .word-count.over { color: var(--accent); }
 
@@ -639,4 +641,6 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
   .student-hero-avatar, .student-hero-editor { left: 20px; }
   .student-details-card { padding: 24px 20px; }
   .student-hero-editor .avatar-overlay .btn-circle { width: 32px; height: 32px; }
+
+  .hero.about-hero { padding-top: 32px; padding-bottom: 32px; }
 }
