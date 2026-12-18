@@ -4,6 +4,7 @@ import PhotoUpload from "../components/PhotoUpload";
 import FoodChipInput from "../components/FoodChipInput";
 import { buildUserFormData, createUser, signUp } from "../api/users";
 import DiningHallCheckboxes from "../components/DiningHallCheckboxes";
+import usePageTitle from "../hooks/usePageTitle";
 
 const FIELDS = [
   { name: "name", label: "Name", placeholder: "Your full name" },
@@ -37,6 +38,7 @@ function CreateProfile() {
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  usePageTitle("Create profile");
 
   function handleChange(event) {
     const { name, value } = event.target;

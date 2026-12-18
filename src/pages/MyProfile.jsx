@@ -8,6 +8,7 @@ import FoodAddInput from "../components/FoodAddInput";
 import ActivityCard from "../components/ActivityCard";
 import MakePostModal from "../components/MakePostModal";
 import SideColumn from "../components/SideColumn";
+import usePageTitle from "../hooks/usePageTitle";
 import { PlusIcon } from "../components/Icons";
 import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
@@ -45,6 +46,8 @@ function MyProfile() {
     const foodSuggestions = useMemo(() => [...new Set(allStudents.flatMap((s) => s.foods))].sort(), [allStudents]);
 
     const hallOptions = useMemo(() => [...new Set([...allStudents.flatMap((s) => s.halls ?? []), ...(profile?.halls ?? [])])].sort(), [allStudents, profile]);
+
+    usePageTitle(`${profile.name}`);
 
     if (isLoading) {
         return (

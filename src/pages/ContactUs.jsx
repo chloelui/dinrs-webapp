@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { sendContactMessage } from "../api/contact";
+import usePageTitle from "../hooks/usePageTitle";
 
 const MAX_WORDS = 500;
 const countWords = (text) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -24,6 +25,7 @@ function ContactUs() {
     const [submitError, setSubmitError] = useState("");
     const [isSent, setIsSent] = useState(false);
     const wordCount = countWords(values.message);
+    usePageTitle("Contact us");
 
     function handleChange(event) {
         const { name, value } = event.target;

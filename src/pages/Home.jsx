@@ -5,6 +5,7 @@ import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
+import usePageTitle from "../hooks/usePageTitle";
 
 const steps = [
   { number: 1, title: "Create a profile", text: "Add your name, year, and major." },
@@ -19,6 +20,7 @@ function Home() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const { connectedIds, pendingIds, toggleConnect } = useConnections();
+    usePageTitle("Home");
 
     useEffect(() => {
         let ignore = false;

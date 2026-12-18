@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { getRequests, acceptRequest, declineRequest } from "../api/requests";
+import usePageTitle from "../hooks/usePageTitle";
 
 export default function Requests() {
   const { user } = useContext(AuthContext);
@@ -9,6 +10,7 @@ export default function Requests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  usePageTitle("Requests");
 
   useEffect(() => {
     let ignore = false;

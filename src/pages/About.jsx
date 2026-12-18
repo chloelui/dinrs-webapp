@@ -1,4 +1,8 @@
+import usePageTitle from "../hooks/usePageTitle";
+
 function About() {
+    usePageTitle("About us");
+    
     return (
         <main>
             <section className="section hero about-hero">

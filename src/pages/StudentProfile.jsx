@@ -8,6 +8,7 @@ import { getUserById, getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
 import { findSimilarStudents } from "../utils/similar";
+import usePageTitle from "../hooks/usePageTitle";
 
 // photo or gray avatar default
 function Avatar({ student }) {
@@ -33,6 +34,7 @@ function StudentProfile() {
     const [isLoading, setIsLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState("");
+    usePageTitle(student ? student.name : "Student");
 
     // load this one student whenever id in URL changes
     useEffect(() => {

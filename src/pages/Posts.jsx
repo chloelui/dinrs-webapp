@@ -10,6 +10,7 @@ import { getAllUsers } from "../api/users";
 import { createPost } from "../api/posts";
 import { toCardShape } from "../utils/students";
 import { ImageIcon } from "../components/Icons";
+import usePageTitle from "../hooks/usePageTitle";
 
 const TABS = ["All posts", "Connections", "Recommended"];
 
@@ -28,6 +29,7 @@ function Posts() {
     const [isPosting, setIsPosting] = useState(false);
     const [postError, setPostError] = useState("");
     const [loadError, setLoadError] = useState("");
+    usePageTitle("Posts");
 
     useEffect(() => {
         let ignore = false;

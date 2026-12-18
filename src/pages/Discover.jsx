@@ -4,6 +4,7 @@ import { AuthContext } from "../context/AuthContext";
 import { getAllUsers } from "../api/users";
 import useConnections from "../hooks/useConnections";
 import { toCardShape } from "../utils/students";
+import usePageTitle from "../hooks/usePageTitle";
 
 const yearOptions = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
 
@@ -19,6 +20,7 @@ function Discover() {
   const [filters, setFilters] = useState({ diningHall: "", foodType: "", year: "" });
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { connectedIds, pendingIds, toggleConnect } = useConnections();
+  usePageTitle("Discover");
 
   // load students from server once, when page opens
   useEffect(() => {
@@ -39,10 +41,6 @@ function Discover() {
       ignore = true;
     };
   }, []);
-
-  useEffect(() => {
-    document.title = connectedIds.length > 0 ? `dinrs (${connectedIds.length} connected)` : "dinrs";
-  }, [connectedIds]);
 
   // remove me and my existing connections
   const students = useMemo(

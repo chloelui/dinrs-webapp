@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { signUp } from "../api/users";
 import { AuthContext } from "../context/AuthContext";
+import usePageTitle from "../hooks/usePageTitle";
 
 function Login({ onLogin }) {
     const { login } = useContext(AuthContext);
@@ -11,6 +12,7 @@ function Login({ onLogin }) {
     const [isFirstTime, setIsFirstTime] = useState(false);  {/* for existing users w/o passwords */}
     const [message, setMessage] = useState(location.state?.message ?? "");
     const [isBusy, setIsBusy] = useState(false);
+    usePageTitle("Log In");
 
     async function handleSubmit(event) {
         event.preventDefault();
