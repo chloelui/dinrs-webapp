@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { sendContactMessage } from "../api/contact";
 
@@ -9,7 +10,6 @@ function validate(values) {
     const errors = {};
     if (!values.firstName.trim()) errors.firstName = "Enter your first name.";
     if (!values.lastName.trim()) errors.lastName = "Enter your last name.";
-    if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) errors.email = "Enter a valid email address.";
     if (!values.message.trim()) errors.message = "Write a message.";
     else if (countWords(values.message) > MAX_WORDS) errors.message = `Keep it to ${MAX_WORDS} words or fewer.`;
     return errors;
@@ -17,7 +17,8 @@ function validate(values) {
 
 function ContactUs() {
     const navigate = useNavigate();
-    const [values, setValues] = useState({ firstName: "", lastname: "", email: "", message: ""});
+    const { user } = useContext(AuthContext);
+    const [values, setValues] = useState({ firstName: "", lastName: "", email: user?.email ?? "", message: ""});
     const [errors, setErrors] = useState({});
     const [isSending, setIsSending] = useState(false);
     const [submitError, setSubmitError] = useState("");
@@ -39,7 +40,7 @@ function ContactUs() {
         setIsSending(true);
         setSubmitError("");
         try {
-            await sendContactMessage(values);
+            await sendContactMessage({ firstName: values.firstName, lastName: values.lastName, message: values.message });
             setIsSent(true);
         } catch (err) {
             setSubmitError(err.message);
@@ -60,10 +61,10 @@ function ContactUs() {
         );
     }
 
-    const field = (name, label, type = "text") => (
+    const field = (name, label, type = "text", readOnly = false) => (
         <div className="form-field">
             <label className="form-label" htmlFor={name}>{label}</label>
-            <input className="form-input form-input-wide" id={name} name={name} type={type} value={values[name]} onChange={handleChange} />
+            <input className="form-input form-input-wide" id={name} name={name} type={type} value={values[name]} onChange={handleChange} readOnly={readOnly} />
             {errors[name] && <p className="form-error">{errors[name]}</p>}
         </div>
     );
@@ -79,7 +80,7 @@ function ContactUs() {
                         {field("firstName", "First name")}
                         {field("lastName", "Last name")}
                     </div>
-                    {field("email", "Email", "email")}
+                    {field("email", "Email", "email", true)}
 
                     <div className="form-field">
                         <label className="form-label" htmlFor="message">Message</label>
