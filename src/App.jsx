@@ -38,7 +38,7 @@ function AppRoutes() {
         <Route path="/students/:id" element={<StudentProfile />} />
         <Route path="/students/:id/posts" element={<StudentPosts />} />
         <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<ProtectedRoute><ContactUs /></ProtectedRoute>} />
+        <Route path="/contact" element={<ContactUs />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
