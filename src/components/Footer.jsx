@@ -9,7 +9,7 @@ function Footer() {
       </div>
       <nav className="footer-links">
         <Link to="/about">About</Link>
-        <a href="#">Safety</a>
+        <Link to="/safety">Safety</Link>
         <Link to="/contact">Contact</Link>
       </nav>
       <p className="footer-copy">© 2026 dinrs. All rights reserved.</p>

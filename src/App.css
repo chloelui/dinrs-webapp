@@ -597,6 +597,20 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .word-count { margin: 6px 0 0; font-size: 13px; color: var(--muted); text-align: right; }
 .word-count.over { color: var(--accent); }
 
+/* ---------- safety page ---------- */
+.hero-title.safety-title { margin-bottom: 56px; }
+
+.safety-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.safety-card { padding: 24px; background: #fff; border-radius: 10px; }
+.safety-card-title { margin: 0 0 10px; font-size: 18px; font-weight: 600; color: var(--green); }
+.safety-card-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+.safety-help { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 28px; border: 1px solid var(--border); border-radius: 14px; }
+.safety-help-text { flex: 1; min-width: 260px; max-width: 640px; }
+.safety-help-title { margin: 0 0 12px; font-size: 24px; font-weight: 700; color: var(--text); }
+.safety-help-text p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.safety-help-text .safety-emergency { margin-bottom: 0; font-weight: 600; color: var(--text); }
+
 @media (max-width: 900px) {
   .feed-page { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; row-gap: 24px; }
   .feed-sidebar { position: static; max-height: none; overflow: visible; }
@@ -606,6 +620,7 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
   .card-grid { grid-template-columns: repeat(2, 1fr); }
   .profile-layout { grid-template-columns: 1fr; gap: 32px; }
   .similar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .safety-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1250px) {
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 300px)); }
@@ -643,4 +658,7 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
   .student-hero-editor .avatar-overlay .btn-circle { width: 32px; height: 32px; }
 
   .hero.about-hero { padding-top: 32px; padding-bottom: 32px; }
+
+  .safety-grid { grid-template-columns: 1fr; }
+  .safety-help { padding: 20px; }
 }
