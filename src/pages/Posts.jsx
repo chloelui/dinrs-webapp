@@ -177,7 +177,7 @@ function Posts() {
                     {suggestions.length === 0 && <p className="request-meta">No suggestions yet.</p>}
                     {suggestions.map((s) => (
                         <div key={s.id} className="suggestion">
-                            <Avatar src={s.profilePicture} />
+                            <Avatar src={s.profilePicture} userId={s.id} name={s.name} />
                             <Link to={`/students/${s.id}`} className="request-text">{s.name}</Link>
                             {connectButton(s.id)}
                         </div>

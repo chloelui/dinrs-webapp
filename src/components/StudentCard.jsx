@@ -5,16 +5,16 @@ function StudentCard({ student, isConnected, isPending, onToggleConnect }) {
 
   return (
     <article className="student-card">
-      <div className="avatar">
+      <Link to={`/students/${student.id}`} className="avatar" aria-label={`View ${student.name}'s profile`}>
         {student.profilePicture ? (
-          <img src={student.profilePicture} alt={`${student.name}'s profile`} />
+          <img src={student.profilePicture} alt="" />
         ) : (
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <circle cx="40" cy="31" r="11" />
             <path d="M16 80 C16 58 28 48 40 48 C52 48 64 58 64 80 Z" />
           </svg>
         )}
-      </div>
+      </Link>
 
       <h2 className="student-name">
         <Link

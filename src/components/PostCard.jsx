@@ -103,7 +103,7 @@ function PostCard({ post, onChange, badge, children, showAllComments = false, co
     return (
         <article className="feed-post">
             <header className="feed-post-header">
-                <Avatar src={post.author.profilePicture} />
+                <Avatar src={post.author.profilePicture} userId={post.authorId} name={post.author.name} />
                 <div className="request-text">
                     <Link to={`/students/${post.authorId}`} className="request-name">{post.author.name}</Link>
                     <Link to={`/posts/${post.id}`} className="request-meta">
@@ -129,7 +129,7 @@ function PostCard({ post, onChange, badge, children, showAllComments = false, co
                 <div className="comments">
                     {visibleComments?.map((c) => (
                         <div key={c.id} className="comment">
-                            <Avatar src={c.author.profilePicture} />
+                            <Avatar src={c.author.profilePicture} userId={c.author.id} name={c.author.name} />
                             <div className="request-text">
                                 <Link to={`/students/${c.author.id}`} className="post-author">{c.author.name}</Link>
                                 <span className="feed-comment-text">{c.content}</span>

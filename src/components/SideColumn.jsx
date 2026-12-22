@@ -57,7 +57,7 @@ function SideColumn({ students, similar, similarTitle = "Similar students" }) {
                 {similar.length === 0 && <p className="request-meta">No similar students yet.</p>}
                 {similar.map((s) => (
                     <div key={s.id} className="suggestion">
-                        <Avatar src={s.profilePicture} />
+                        <Avatar src={s.profilePicture} userId={s.id} name={s.name} />
                         <Link to={`/students/${s.id}`} className="request-text">{s.name}</Link>
                         {connectButton(s.id)}
                     </div>

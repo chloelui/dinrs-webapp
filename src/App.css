@@ -611,6 +611,10 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .safety-help-text p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .safety-help-text .safety-emergency { margin-bottom: 0; font-weight: 600; color: var(--text); }
 
+/* clickable profile pictures */
+a.avatar, a.request-avatar { display: block; cursor: pointer; transition: opacity 0.15s; }
+a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
+
 @media (max-width: 900px) {
   .feed-page { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; row-gap: 24px; }
   .feed-sidebar { position: static; max-height: none; overflow: visible; }
