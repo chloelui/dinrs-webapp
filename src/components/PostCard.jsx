@@ -96,12 +96,20 @@ function PostCard({ post, onChange, badge, children, showAllComments = false, co
         }
     }
 
+    const isClickable = !showAllComments;
+    function openPost(event) {
+        if (!isClickable) return;
+        if (event.target.closest("a, button, input, textarea, select, label, .comments")) return;
+        if (window.getSelection()?.toString()) return;
+        navigate(`/posts/${post.id}`);
+    }
+
     // decide which comments to show
     const visibleComments = showAllComments ? comments : comments?.slice(-commentLimit);
     const hasMoreComments = !showAllComments && (linkOnly ? post.commentCount > 0 : comments?.length > commentLimit);
 
     return (
-        <article className="feed-post">
+        <article className={`feed-post${isClickable ? " clickable" : ""}`} onClick={openPost}>
             <header className="feed-post-header">
                 <Avatar src={post.author.profilePicture} userId={post.authorId} name={post.author.name} />
                 <div className="request-text">

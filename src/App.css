@@ -520,6 +520,9 @@ a.navbar-logo { color: var(--green); text-decoration: none; }
 .photo-pick span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .feed-actions button[aria-pressed="true"] { color: var(--accent); }
 .student-activity-card .feed-post { background: #fff; }
+.feed-post.clickable { cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.feed-post.clickable:hover { border-color: var(--green); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+.feed-post.clickable .comments { cursor: default; }
 
 /* ---------- comments + photo picker ---------- */
 .comments { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
