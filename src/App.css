@@ -648,7 +648,7 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-row.mine { align-self: flex-end; }
 .dm-row.theirs { align-self: flex-start; }
 .dm-row-avatar .request-avatar { width: 32px; height: 32px; }
-.dm-row { display: grid; grid-template-columns: minmax(0, auto); column-gap: 8px; max-width: 75%; }
+.dm-row { display: grid; grid-template-columns: minmax(0, auto); column-gap: 8px; max-width: min(75%, 560px); }
 .dm-row.theirs { grid-template-columns: 32px minmax(0, auto); justify-items: start; }
 .dm-row.mine { justify-items: end; }
 .dm-bubble-wrap { display: contents; }
@@ -656,7 +656,8 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-row.theirs .dm-bubble-line,
 .dm-row.theirs .dm-edit { grid-column: 2; grid-row: 1; }
 .dm-row.theirs .dm-time { grid-column: 2; grid-row: 2; }
-.dm-bubble-line { display: flex; align-items: center; gap: 8px; }
+.dm-bubble-line { position: relative; display: flex; align-items: center; }
+.dm-actions { position: absolute; top: 50%; right: 100%; display: none; gap: 8px; padding-right: 10px; transform: translateY(-50%); white-space: nowrap; }
 .dm-bubble { padding: 9px 14px; font-size: 15px; background: var(--card-bg); border-radius: 18px; overflow-wrap: anywhere; }
 .dm-row.mine .dm-bubble { background: var(--green); color: #fff; }
 .dm-bubble p { margin: 0; white-space: pre-wrap; }
@@ -665,7 +666,6 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-image + p { margin-top: 8px; }
 .dm-time { margin: 2px 4px 10px; font-size: 11px; color: var(--muted); }
 .dm-time.tight { margin-bottom: 4px; }
-.dm-actions { display: none; gap: 8px; }
 .dm-actions button { padding: 0; font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; }
 .dm-row:hover .dm-actions, .dm-row:focus-within .dm-actions { display: flex; }
 .dm-edit { display: flex; align-items: center; gap: 8px; }
@@ -684,7 +684,7 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-preview button:hover { background: var(--green-dark); }
 .dm-locked { margin: 0; padding: 16px 20px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
 
-@media (hover: none) { .dm-actions { display: flex; } }
+@media (hover: none) { .dm-actions { position: static; display: flex; padding: 0; margin-right: 8px; transform: none; } }
 @media (max-width: 800px) {
   .dm-layout { grid-template-columns: 1fr; width: calc(100% - 24px); }
   .dm-layout.has-selection .dm-list-col { display: none; }

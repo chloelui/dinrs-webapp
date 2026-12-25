@@ -44,8 +44,8 @@ function Discover() {
 
   // remove me and my existing connections
   const students = useMemo(
-    () => users.map(toCardShape).filter((s) => s.id !== meId && !connectedIds.includes(s.id)),
-    [users, meId, connectedIds]
+    () => users.map(toCardShape).filter((s) => s.id !== meId),
+    [users, meId]
   );
 
   // dropdown options from data
