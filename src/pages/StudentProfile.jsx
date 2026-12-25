@@ -116,13 +116,8 @@ function StudentProfile() {
         toggleConnect(student.id);
     }
 
-    // PLACEHOLDER: replace with real messaging once it exists
     function handleMessage() {
-        if (!myProfile) {
-            navigate("/login");
-            return;
-        }
-        console.log("TODO: open a conversation with student", student.id);
+        navigate(`/messages/${student.id}`);
     }
 
     return (
@@ -143,9 +138,11 @@ function StudentProfile() {
                         <div className="student-info-header">
                             <h1 className="student-info-name">{student.name}</h1>
                             <div className="student-profile-actions">
-                                <button type="button" className="btn-outline" onClick={handleMessage} title="Messaging coming soon">
-                                    Message
-                                </button>
+                                {isConnected && (
+                                    <button type="button" className="btn-outline" onClick={handleMessage}>
+                                        Message
+                                    </button>
+                                )}
                                 <button type="button" className={`btn-connect${isConnected ? " connected" : ""}${isPending ? " pending" : ""}`} onClick={handleConnect}>
                                     {isConnected ? "Connected" : isPending ? "Pending" : "Connect"}
                                 </button>

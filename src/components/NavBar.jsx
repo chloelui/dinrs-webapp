@@ -1,11 +1,14 @@
 import { useContext } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { MessageIcon } from "./Icons";
+import useUnreadMessages from "../hooks/useUnreadMessages";
 
 const linkClass = ({ isActive }) => (isActive ? "nav-link active" : "nav-link");
 
 function NavBar() {
   const { user, isLoggedIn, isRestoring, logout } = useContext(AuthContext);
+  const unread = useUnreadMessages();
 
   return (
     <header className="navbar">
@@ -26,6 +29,12 @@ function NavBar() {
                 <line x1="16" y1="11" x2="22" y2="11" />
               </svg>
             </NavLink>
+
+            <NavLink to="/messages" title="Messages" aria-label={unread > 0 ? `Messages (${unread} unread)` : "Messages"} className={({ isActive }) => (isActive ? "nav-icon active" : "nav-icon")}>
+              <MessageIcon />
+              {unread > 0 && <span className="nav-badge">{unread > 9 ? "9+" : unread}</span>}
+            </NavLink>
+
             <NavLink to="/profile" aria-label="My profile" className={({ isActive }) => (isActive ? "navbar-avatar active" : "navbar-avatar")}>
               {user.photoUrl ? (
                 <img src={user.photoUrl} alt="" />
