@@ -166,11 +166,16 @@ function ChatThread({ userId, onActivity }) {
                         </a>
                       )}
                       {m.content && <p>{m.content}</p>}
-                      {m.editedAt && <span className="dm-edited">edited</span>}
                     </div>
                   </div>
                 )}
-                {lastOfRun && !editing && <span className="dm-time">{bubbleTime(m.createdAt)}</span>}
+                {(lastOfRun || m.editedAt) && !editing && (
+                  <span className={`dm-time${lastOfRun ? "" : " tight"}`}>
+                    {m.editedAt && "Edited"}
+                    {m.editedAt && lastOfRun && " · "}
+                    {lastOfRun && bubbleTime(m.createdAt)}
+                  </span>
+                )}
               </div>
             </div>
           );

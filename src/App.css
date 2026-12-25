@@ -659,8 +659,8 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-bubble.image-only { padding: 0; background: none; }
 .dm-image { display: block; max-width: min(320px, 100%); max-height: 320px; border-radius: 12px; }
 .dm-image + p { margin-top: 8px; }
-.dm-edited { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; }
 .dm-time { margin: 2px 4px 10px; font-size: 11px; color: var(--muted); }
+.dm-time.tight { margin-bottom: 4px; }
 .dm-actions { display: none; gap: 8px; }
 .dm-actions button { padding: 0; font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; }
 .dm-row:hover .dm-actions, .dm-row:focus-within .dm-actions { display: flex; }
@@ -676,7 +676,8 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-icon-btn svg { width: 24px; height: 24px; }
 .dm-preview { position: relative; display: inline-block; margin-bottom: 10px; }
 .dm-preview img { display: block; max-height: 120px; border-radius: 10px; }
-.dm-preview button { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; color: #fff; background: var(--text); border: none; border-radius: 50%; cursor: pointer; }
+.dm-preview button { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; color: #fff; background: var(--green); border: none; border-radius: 50%; cursor: pointer; }
+.dm-preview button:hover { background: var(--green-dark); }
 .dm-locked { margin: 0; padding: 16px 20px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); }
 
 @media (hover: none) { .dm-actions { display: flex; } }
