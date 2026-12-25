@@ -645,13 +645,17 @@ a.avatar:hover, a.request-avatar:hover { opacity: 0.85; }
 .dm-thread-header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
 .dm-back { display: none; font-size: 22px; text-decoration: none; }
 .dm-messages { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 20px; overflow-y: auto; }
-.dm-row { display: flex; align-items: flex-end; gap: 8px; max-width: 75%; }
 .dm-row.mine { align-self: flex-end; }
 .dm-row.theirs { align-self: flex-start; }
-.dm-row-avatar { flex-shrink: 0; width: 32px; height: 32px; }
 .dm-row-avatar .request-avatar { width: 32px; height: 32px; }
-.dm-bubble-wrap { display: flex; flex-direction: column; min-width: 0; }
-.dm-row.mine .dm-bubble-wrap { align-items: flex-end; }
+.dm-row { display: grid; grid-template-columns: minmax(0, auto); column-gap: 8px; max-width: 75%; }
+.dm-row.theirs { grid-template-columns: 32px minmax(0, auto); justify-items: start; }
+.dm-row.mine { justify-items: end; }
+.dm-bubble-wrap { display: contents; }
+.dm-row-avatar { grid-column: 1; grid-row: 1; align-self: center; width: 32px; height: 32px; }
+.dm-row.theirs .dm-bubble-line,
+.dm-row.theirs .dm-edit { grid-column: 2; grid-row: 1; }
+.dm-row.theirs .dm-time { grid-column: 2; grid-row: 2; }
 .dm-bubble-line { display: flex; align-items: center; gap: 8px; }
 .dm-bubble { padding: 9px 14px; font-size: 15px; background: var(--card-bg); border-radius: 18px; overflow-wrap: anywhere; }
 .dm-row.mine .dm-bubble { background: var(--green); color: #fff; }
